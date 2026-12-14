@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İSG Dijital Form ve Kontrol Listesi Sistemi (39 Belge - Kategorili)</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --bg-card: #111827;
+            --bg-modal: #161f33;
+            --bg-input: #0b1120;
+            --accent-green: #10b981;
+            --accent-cyan: #06b6d4;
+            --accent-amber: #f59e0b;
+            --accent-red: #ef4444;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #1f2937;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 18px;
+        }
+
+        .container { max-width: 1420px; margin: 0 auto; }
+
+        header {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-title h1 { font-size: 1.4rem; color: var(--accent-cyan); margin-bottom: 4px; }
+        .header-title p { color: var(--text-muted); font-size: 0.86rem; }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-bar input {
+            background: var(--bg-input);
+            border: 1px solid #374151;
+            color: var(--text-main);
+            padding: 9px 14px;
+            border-radius: 6px;
+            min-width: 260px;
+            font-size: 0.9rem;
+        }
+
+        /* KATEGORİ SEKMELERİ */
+        .cat-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .cat-btn {
+            background: var(--bg-card);
+            border: 1px solid #374151;
+            color: var(--text-muted);
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .cat-btn:hover { border-color: var(--accent-cyan); color: var(--text-main); }
+        .cat-btn.active {
+            background: var(--accent-cyan);
+            color: #050a14;
+            border-color: var(--accent-cyan);
+        }
+
+        .btn {
+            background: var(--accent-cyan);
+            color: #050a14;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.84rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn:hover { filter: brightness(1.1); }
+        .btn-green { background: var(--accent-green); color: #050a14; }
+        .btn-amber { background: var(--accent-amber); color: #050a14; }
+        .btn-red { background: var(--accent-red); color: #fff; }
+        .btn-outline { background: transparent; color: var(--text-main); border: 1px solid #374151; }
+        .btn-sm { padding: 5px 10px; font-size: 0.79rem; }
+
+        .table-wrapper {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 11px 14px; border-bottom: 1px solid var(--border-color); font-size: 0.88rem; }
+        th { background: rgba(9, 13, 22, 0.8); color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase; }
+        tr:hover { background-color: rgba(31, 41, 55, 0.55); }
+
+        .code-badge {
+            font-family: monospace;
+            background: rgba(6, 182, 212, 0.14);
+            color: var(--accent-cyan);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .cat-tag {
+            font-size: 0.75rem;
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--accent-green);
+            padding: 3px 8px;
+            border-radius: 12px;
+            white-space: nowrap;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.86);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 16px;
+        }
+        .modal-overlay.open { display: flex; justify-content: center; align-items: flex-start; }
+
+        .modal-box {
+            background: var(--bg-modal);
+            border: 1px solid #374151;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 1260px;
+            padding: 24px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+        }
+        .modal-header h2 { font-size: 1.22rem; color: var(--accent-cyan); margin-top: 6px; }
+
+        .close-btn {
+            background: transparent;
+            border: 1px solid #374151;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+            background: var(--bg-input);
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .form-group label { display: block; font-size: 0.77rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid #374151;
+            color: var(--text-main);
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 0.87rem;
+        }
+
+        .form-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 14px; }
+        .form-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 760px; }
+        .form-table th { background: var(--bg-input); color: var(--accent-cyan); padding: 9px; font-size: 0.77rem; }
+        .form-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-color); vertical-align: top; word-wrap: break-word; }
+
+        .auto-textarea {
+            width: 100%;
+            background: rgba(11, 17, 32, 0.75);
+            border: 1px solid #374151;
+            color: var(--text-main);
+            padding: 7px 9px;
+            border-radius: 5px;
+            font-size: 0.86rem;
+            line-height: 1.45;
+            resize: vertical;
+            min-height: 42px;
+        }
+
+        .cell-input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid #374151;
+            color: #fff;
+            padding: 6px 8px;
+            border-radius: 4px;
+            font-size: 0.84rem;
+        }
+
+        .radio-row { display: flex; flex-wrap: wrap; gap: 6px; }
+        .check-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 8px;
+            background: var(--bg-input);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 14px;
+        }
+
+        .radio-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 9px;
+            border-radius: 5px;
+            border: 1px solid #374151;
+            background: var(--bg-card);
+            cursor: pointer;
+            font-size: 0.79rem;
+        }
+        .radio-pill input { accent-color: var(--accent-green); cursor: pointer; }
+
+        .section-subtitle {
+            background: rgba(6, 182, 212, 0.12);
+            color: var(--accent-cyan);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.89rem;
+            margin: 14px 0 8px 0;
+        }
+
+        .info-box {
+            background: rgba(245, 158, 11, 0.08);
+            border-left: 3px solid var(--accent-amber);
+            padding: 10px 14px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+            color: #e5e7eb;
+        }
+
+        .score-summary {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid var(--accent-green);
+            padding: 12px 16px;
+            border-radius: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            align-items: center;
+            margin: 12px 0;
+        }
+
+        .modal-footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+            margin-top: 16px;
+        }
+
+        @media screen {
+            table td, table td strong, table td a, .doc-name {
+                color: var(--text-main);
+            }
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 8mm;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: #ffffff !important;
+                color: #000000 !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+            .no-print { display: none !important; }
+            input, textarea, select {
+                border: 1px solid #444 !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            table, th, td {
+                border: 1px solid #000000 !important;
+                color: #000000 !important;
+                background: #ffffff !important;
+            }
+            th {
+                background: #e5e7eb !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="header-title">
+            <h1>İSG Dijital Form ve Kontrol Listesi Sistemi (39 Belge)</h1>
+            <p>Kategorize edilmiş İSG kontrol listeleri, iş izinleri, elektrik/ekipman formları ve tutanaklar</p>
+        </div>
+        <div class="header-actions" id="headerActions">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Form adı, kodu veya kategori ara..." oninput="renderMainTable()">
+            </div>
+        </div>
+    </header>
+
+    <!-- KATEGORİ FİLTRE ÇUBUĞU -->
+    <div class="cat-bar" id="categoryBar"></div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:95px;">Kod</th>
+                    <th style="width:220px;">Kategori</th>
+                    <th>Belge Adı</th>
+                    <th style="width:260px;">Form Yapısı</th>
+                    <th style="width:140px;">Durum</th>
+                    <th style="width:170px;">İşlem</th>
+                </tr>
+            </thead>
+            <tbody id="docTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- FORM DOLDURMA MODALI -->
+<div class="modal-overlay" id="formModal">
+    <div class="modal-box" id="printArea">
+        <div class="modal-header">
+            <div>
+                <span class="code-badge" id="modalDocCode">İSG-01</span>
+                <span class="cat-tag" id="modalDocCat" style="margin-left:8px;">Kategori</span>
+                <h2 id="modalDocTitle">Form Başlığı</h2>
+            </div>
+            <button class="close-btn no-print" onclick="closeModal()">✕</button>
+        </div>
+
+        <div id="dynamicFormBody"></div>
+
+        <div class="modal-footer no-print">
+            <button class="btn btn-red btn-sm" onclick="clearCurrentForm()">Formu Sıfırla</button>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-green" onclick="saveCurrentForm()">💾 Kaydet</button>
+                <button class="btn btn-amber" onclick="exportToWord()">📄 Word (.doc) İndir</button>
+                <button class="btn" onclick="window.print()">🖨️ Yazdır / PDF</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const categories = [
+        "Tümü",
+        "1. Acil Durum ve Yangın",
+        "2. Elektrik ve Enerji Güvenliği",
+        "3. Çalışma İzinleri (PTW)",
+        "4. Kaldırma, İletme ve İskele",
+        "5. Saha Denetim, Rapor ve DÖF",
+        "6. Çalışan Temsilcisi Seçimi",
+        "7. Eğitim ve Personel Giriş"
+    ];
+
+    const formsCatalog = [
+        {
+            id: "DOC-01", code: "İSG-01", category: "1. Acil Durum ve Yangın",
+            name: "Acil Durum Göz ve Vücut Duşu Bakım Kontrol Formu",
+            structureDesc: "Konum Bilgisi + 10 Bakım/Akış Kriteri (Evet/Hayır) + Not",
+            metaFields: [
+                { key: "dusNo", label: "Göz Duşu No", placeholder: "GD-01" },
+                { key: "konum", label: "Konumu", placeholder: "Akü Odası / Laboratuvar" },
+                { key: "tarih", label: "Kontrol Tarihi", type: "date" }
+            ],
+            type: "checklist", options: ["Evet", "Hayır"],
+            defaultRows: [
+                "Duş çevresinde erişimi engelleyen malzeme bulunmuyor mu?",
+                "Çalışma alanı keskin kenar ve engellerden arındırılmış mı?",
+                "Vana ve çalıştırma mekanizması tek hamlede kolayca açılıyor mu?",
+                "Nozul ve ağızlık koruyucu kapakları eksiksiz ve sağlam mı?",
+                "Her iki başlıktan akan su berrak ve temiz mi?",
+                "İlk akışta bulanıklık varsa 2 dakika içinde su temizleniyor mu?",
+                "Püskürtme basıncı ve akışı kesintisiz şekilde sağlanıyor mu?",
+                "Gider ve tahliye hattı suyu uygun şekilde uzaklaştırıyor mu?",
+                "Su sıcaklığı sabit ve ılık aralıkta mı?",
+                "Tespit edilen ek bir endişe veya bakım ihtiyacı var mı?"
+            ],
+            extraNotesLabel: "Açıklama",
+            signers: ["İlgili Bölüm Yöneticisi", "Çevre ve İş Güvenliği Sorumlusu"]
+        },
+        {
+            id: "DOC-02", code: "İSG-02", category: "1. Acil Durum ve Yangın",
+            name: "Acil Durum Telefon Listesi (Ekipler)",
+            structureDesc: "Söndürme, Kurtarma, Koruma ve İlk Yardım Ekipleri Çizelgesi",
+            metaFields: [
+                { key: "tesis", label: "İşletme / Tesis Adı", placeholder: "Tesis Adı" },
+                { key: "tarih", label: "Güncelleme Tarihi", type: "date" }
+            ],
+            type: "teams",
+            teams: ["1. SÖNDÜRME EKİBİ", "2. KURTARMA EKİBİ", "3. KORUMA EKİBİ", "4. İLK YARDIM EKİBİ"],
+            roles: ["Ekip Başkanı", "Ekip Başkan Yardımcısı", "Asıl Üye", "Asıl Üye", "Yedek Üye", "Yedek Üye"]
+        },
+        {
+            id: "DOC-03", code: "İSG-03", category: "1. Acil Durum ve Yangın",
+            name: "Acil Durum Tatbikat Formu",
+            structureDesc: "Tatbikat Türü + 10 Kriter (1-5 Puan) + Operasyon Planı",
+            metaFields: [
+                { key: "tur", label: "Tatbikat Türü", placeholder: "Yangın / Deprem / Tahliye / Kurtarma" },
+                { key: "baslangic", label: "Başlangıç Saati", placeholder: "14:00" },
+                { key: "bitis", label: "Bitiş Saati", placeholder: "14:15" },
+                { key: "zamanlama", label: "Toplam Süre", placeholder: "15 Dakika" }
+            ],
+            type: "drill",
+            criteria: ["Alarm", "Anons", "Depremde davranış", "Hasar tespiti", "Yangın ihbar-Söndürme", "Tahliyede davranış", "Tahliye süresi", "Toplanma alanında sayım süresi", "Disiplin", "Çevreye etki"],
+            opSteps: ["1. Problemi tanımlayın.", "2. İhtiyaçları belirleyin.", "3. Alternatif planları geliştirin.", "4. Hedefleri belirleyin.", "5. Kaynakları tahsis edin."]
+        },
+        {
+            id: "DOC-04", code: "İSG-04", category: "1. Acil Durum ve Yangın",
+            name: "Acil Durumlarda Aranacak Numaralar",
+            structureDesc: "Kurum İçi Yetkililer ve Resmi Acil Numaralar (112, 110, 155, 156)",
+            metaFields: [{ key: "lokasyon", label: "Bölge / Şantiye / Bina Adı", placeholder: "Lokasyon Adı" }],
+            type: "emergencyNumbers",
+            rows: [
+                { title: "Bölge Müdürü (Regional Manager)", defaultPhone: "05" },
+                { title: "İdari İşler Şefi (Administrative Affairs Chief)", defaultPhone: "05" },
+                { title: "İş Güvenliği Uzmanı (HSE Specialist)", defaultPhone: "05" },
+                { title: "Ambulans", defaultPhone: "112" },
+                { title: "İtfaiye", defaultPhone: "110" },
+                { title: "Polis", defaultPhone: "155" },
+                { title: "Jandarma", defaultPhone: "156" }
+            ]
+        },
+        {
+            id: "DOC-06", code: "İSG-06", category: "1. Acil Durum ve Yangın",
+            name: "Alev ve Tutuşturucu Kaynaklar Değerlendirme Formu (EN 1127)",
+            structureDesc: "18 Tutuşturucu Kaynak (Evet/Hayır) + Proses Geçerlilik Analizi",
+            metaFields: [
+                { key: "proses", label: "Proses Adı", placeholder: "İncelenen proses / bölüm" },
+                { key: "tarih", label: "Tarih", type: "date" },
+                { key: "dolduran", label: "Dolduran Kişi", placeholder: "Ad Soyad / Unvan" }
+            ],
+            type: "ignitionSources",
+            sources: [
+                "Sıcak yüzeyler", "Alev ve sıcak gazlar (sıcak parçacıklar dahil)", "Mekanik kıvılcım kaynakları",
+                "Elektrikli ekipmanlar", "Kontrolsüz elektrik akımları ve katodik koruma", "Statik elektrik (Genel)",
+                "  ↳ Korona boşalımı", "  ↳ Fırça (Brush) boşalımı", "  ↳ İlerleyen fırça boşalımı",
+                "  ↳ Koni (Cone) boşalımı", "  ↳ Kıvılcım boşalımı", "Yıldırım düşmesi",
+                "Radyo frekansı alanları (10^4 Hz - 3x10^11 Hz)", "Elektromanyetik dalgalar (3x10^11 - 10^15 Hz)",
+                "İyonlaştırıcı radyasyon", "Ultrasonik ses dalgaları", "Adiyabatik sıkışma ve şok dalgaları",
+                "Ekzotermik reaksiyonlar ve tozun kendiliğinden tutuşması"
+            ]
+        },
+        {
+            id: "DOC-24", code: "İSG-24", category: "2. Elektrik ve Enerji Güvenliği",
+            name: "Elektrik Panoları Renk Bilgilendirme Formu (A3)",
+            structureDesc: "3 Aylık Periyot Renk Kodları + Sorumlu Elektrik Personeli + Kurallar",
+            metaFields: [
+                { key: "santiye", label: "Şantiye / İşletme Adı", placeholder: "Şantiye Adı" },
+                { key: "yil", label: "Geçerli Yıl", placeholder: "2026" },
+                { key: "usta1", label: "Elektrik Ustası 1", placeholder: "Ad Soyad / Tel" },
+                { key: "usta2", label: "Elektrik Ustası 2", placeholder: "Ad Soyad / Tel" },
+                { key: "teknisyen1", label: "Elektrik Teknisyeni 1", placeholder: "Ad Soyad / Tel" },
+                { key: "teknisyen2", label: "Elektrik Teknisyeni 2", placeholder: "Ad Soyad / Tel" }
+            ],
+            type: "colorCodeBoard"
+        },
+        {
+            id: "DOC-25", code: "İSG-25", category: "2. Elektrik ve Enerji Güvenliği",
+            name: "Elektrik Panosu ve Elektrikli Makinalar Kontrol Formu",
+            structureDesc: "Tünel İçi/Dışı Pano No, Kaçak Akım Rölesi, Gövde/Kablo/Tank Topraklaması ve Ölçüm",
+            metaFields: [
+                { key: "bolge", label: "Bölge / Saha Adı", placeholder: "Saha / Tünel Bilgisi" },
+                { key: "tarih", label: "Kontrol Tarihi", type: "date" },
+                { key: "kontrolEden", label: "Kontrol Eden Yetkili", placeholder: "Ad Soyad" }
+            ],
+            type: "panelGrounding",
+            signers: ["Kontrol Eden (Elektrik Sorumlusu)", "Onaylayan (İSG Uzmanı / Şantiye Şefi)"]
+        },
+        {
+            id: "DOC-26", code: "İSG-26", category: "2. Elektrik ve Enerji Güvenliği",
+            name: "Elektrik ve Elektrik Güvenlik Denetim Kontrolü",
+            structureDesc: "Hidrolik (4), Elektrik Güç (12), Trafo/UPS Merkezleri (8), Jeneratör Dairesi (17)",
+            metaFields: [
+                { key: "proses", label: "Proses / Sistem", placeholder: "Trafo Merkezi / Dağıtım" },
+                { key: "altSistem", label: "Alt Sistem", placeholder: "OG-AG Panolar ve Jeneratör" },
+                { key: "degerlendirmeNo", label: "Değerlendirme No", placeholder: "DEN-2026-01" },
+                { key: "tarih", label: "Düzenleme Tarihi", type: "date" },
+                { key: "duzenleyen", label: "Düzenleyen", placeholder: "Ad Soyad" }
+            ],
+            type: "groupedChecklist",
+            groups: [
+                {
+                    title: "1- Hidrolik Güç Sistemleri",
+                    items: [
+                        "a) Basınç değerleri güç limitlerine göre kontrol altında tutuluyor mu?",
+                        "b) Basınç hatlarında sızıntı, ezilme veya derin çizik bulunmuyor mu?",
+                        "c) Akışkan basınç hatları etiketlenerek tanımlanmış mı?",
+                        "d) Sistemi uzaktan acil devre dışı bırakma imkânı mevcut mu?"
+                    ]
+                },
+                {
+                    title: "2- Elektrik Güç Sistemi ve Donanımı",
+                    items: [
+                        "a) Gevşek bağlantı, açıkta iletken veya hasarlı kablo bulunmuyor mu?",
+                        "b) Hasarlı priz veya elektrik anahtarı bulunmuyor mu?",
+                        "c) Cihaz beslemeleri uygun sigorta ile korunuyor ve ulaşılabilir konumda mı?",
+                        "d) Gerekli noktalarda elektrik tehlikesi uyarı levhaları asılı mı?",
+                        "e) Ana ve tali dağıtım panolarının kapakları kapalı ve kilitli mi?",
+                        "f) Panolarda uyarı işaretleri ve devre etiketleri eksiksiz mi?",
+                        "g) Pano üzerindeki ölçü aletleri aktif çalışıyor mu?",
+                        "h) Ölçüm cihazlarının periyodik kalibrasyonları yapılıyor mu?",
+                        "ı) Sıvı sızıntılarına karşı koruma önlemleri alınmış mı?",
+                        "i) Yüksek gerilim alanlarında izole koruyucu ekipmanlar mevcut ve kullanılıyor mu?",
+                        "j) Yüksek voltaj ve kumanda panoları emniyet altına alınmış mı?",
+                        "k) Topraklama bağlantıları mevcut ve periyodik ölçümü yapılıyor mu?"
+                    ]
+                },
+                {
+                    title: "3- Elektrik Güç Merkezleri (Trafo, Pano Daireleri, UPS ve Akü Odaları)",
+                    items: [
+                        "a) Trafo, pano daireleri ve akü odaları kilitli tutuluyor ve sadece yetkili personel girebiliyor mu?",
+                        "b) Enerji kesme yetkisine sahip personel belirlenmiş mi?",
+                        "c) Akü odalarında yeterli havalandırma sağlanıyor mu?",
+                        "d) Güç merkezleri ve akü odaları uygun uyarı etiketleriyle işaretlenmiş mi?",
+                        "e) Uygun tipte yangın söndürücüler mevcut ve aylık kontrolleri yapılıyor mu?",
+                        "f) Oda içi tesisatlarda açık kablo, kırık priz veya pano hasarı bulunmuyor mu?",
+                        "g) Güç merkezi odaları malzeme deposu olarak kullanılmıyor mu?",
+                        "h) Elektrik mahallerinde metal merdiven kullanımına izin verilmiyor mu?"
+                    ]
+                },
+                {
+                    title: "4- Jeneratör Dairesi Güvenlik Kontrolleri",
+                    items: [
+                        "a) Genel temizlik ve tertip-düzen uygun seviyede mi?",
+                        "b) Giriş ve çıkış yolları açık ve engelsiz mi?",
+                        "c) Çatı veya tavandan su sızıntısı bulunmuyor mu?",
+                        "d) Periyodik bakımları zamanında yapılıyor mu?",
+                        "e) Pano üzerindeki ikaz lambaları çalışıyor mu?",
+                        "f) Gösterge ve sayaçlar sağlam ve okunabilir durumda mı?",
+                        "g) Şalterler sorunsuz çalışıyor mu?",
+                        "h) Hararet alarm sistemi aktif ve çalışır durumda mı?",
+                        "ı) Açıkta veya korumasız çıplak kablo bulunmuyor mu?",
+                        "j) Ortam aydınlatması yeterli seviyede mi?",
+                        "k) Acil durdurma (Acil Stop) butonu çalışıyor mu?",
+                        "l) Jeneratör odası girişinde kulak koruyucu donanım mevcut mu?",
+                        "m) Yüksek gerilime dayanıklı izole eldiven mevcut mu?",
+                        "n) Jeneratörde yakıt veya yağ sızıntısı bulunmuyor mu?",
+                        "o) Pano önünde yalıtkan paspas sağlam ve eksiksiz mi?",
+                        "ö) Uyarı levhaları ve egzoz gazı dışarı tahliye sistemi sorunsuz mu?"
+                    ]
+                }
+            ],
+            signers: ["Denetimi Yapan (İSG Uzmanı / Elektrik Mühendisi)", "Birim / Tesis Sorumlusu"]
+        },
+        {
+            id: "DOC-37", code: "İSG-37", category: "2. Elektrik ve Enerji Güvenliği",
+            name: "Haftalık Elektrik Panosu Kontrol Formu",
+            structureDesc: "8 Kontrol Konusu Üzerinden Çoklu Pano No Karşılaştırma Matrisi",
+            metaFields: [
+                { key: "panoYeri", label: "Panonun Bulunduğu Yer", placeholder: "Bölüm / Kat / Saha" },
+                { key: "tarih", label: "Kontrol Tarihi", type: "date" },
+                { key: "kontrolEden", label: "Kontrol Eden", placeholder: "Ad Soyad" }
+            ],
+            type: "weeklyPanelMatrix",
+            topics: [
+                "Kablolarda ezik ve yıpranma bulunan panolar",
+                "Topraklama ölçümleri olan panolar",
+                "Elektrik panolarında kaçak akım rölesi bulunan panolar",
+                "Uyarı levhası bulunan panolar",
+                "Elektrik panolarının kapaklarının kilidi bulunan panolar",
+                "Pano içinde yabancı malzeme bulunan panolar",
+                "Arızalı panolar",
+                "Arızası giderilen panolar"
+            ],
+            signers: ["Kontrol Eden İmza", "Onaylayan Yetkili İmza"]
+        },
+        {
+            id: "DOC-16", code: "İSG-16", category: "3. Çalışma İzinleri (PTW)",
+            name: "Genel Çalışma İzin Formu (Form Kod/No: F01)",
+            structureDesc: "15 Tehlikeli İş Türü + Personel Listesi + Risk/Önlem + KKD + Özel Kontroller",
+            metaFields: [
+                { key: "izinSiraNo", label: "İzin Sıra No", placeholder: "F01-001" },
+                { key: "tanzimTarihi", label: "Tanzim Tarihi", type: "date" },
+                { key: "gecerliTarih", label: "Geçerli İzin Tarihi ve Süresi", placeholder: "13.12.2026 / 1 İş Günü" },
+                { key: "saatAraligi", label: "Çalışma Saat Aralığı", placeholder: "08:30 - 17:30" },
+                { key: "calismaYeri", label: "Bina / Bölüm / Yer", placeholder: "Çalışma Alanı" },
+                { key: "yuklenici", label: "İşi Yüklenen Firma / Şahıs", placeholder: "Firma Adı / Adres / Tel" },
+                { key: "isverenVekili", label: "Acil Durum İrtibat Yetkilisi", placeholder: "Ad Soyad / Tel" },
+                { key: "isBasiSorumlu", label: "İş Başında Bulunacak Sorumlu", placeholder: "Ad Soyad / Tel" }
+            ],
+            type: "workPermit",
+            workTypes: [
+                "YÜKSEKTE ÇALIŞMA", "İŞ EKİPMANLARI İLE ÇALIŞMA", "KİMYASAL KULLANIMI",
+                "42V ÜZERİ ELEKTRİĞE MÜDAHALE", "ENERJİLİ SİSTEMDE ÇALIŞMA", "YIKIM / SÖKÜM",
+                "ATEŞLİ SICAK İŞLER", "İŞ MAKİNASI", "KAPALI DAR ALAN",
+                "MONTAJ / DEMONTAJ", "İSKELE", "SICAK İŞLER",
+                "YAPI TADİLAT", "ENERJİ AÇMA / KAPATMA", "YANGIN TEST / KAZI / TEHLİKELİ MADDE / TRAFİK"
+            ],
+            specialCheckGroups: [
+                {
+                    title: "YÜKSEKTE ÇALIŞMALARDA KONTROL EDİLECEK HUSUSLAR",
+                    items: ["Çalışma platformunda boşluk bulunmuyor, korkuluklar ve eteklikler sağlam.", "Güvenli erişim mevcut, emniyet kemeri ve yaşam hatları kontrol edildi.", "Tehlikeli alan işaretlerle çevrilmiş, iskele ayakları terazide ve frenler kilitli."]
+                },
+                {
+                    title: "ATEŞLİ İŞLERDE KONTROL EDİLECEK HUSUSLAR",
+                    items: ["Alanda parlayıcı-patlayıcı madde yok, yangın söndürücü ve battaniye hazır.", "Çalışma alanı emniyet şeridiyle çevrili ve çalışanların KKD'leri tam."]
+                },
+                {
+                    title: "42V ÜZERİ ELEKTRİĞE MÜDAHALE",
+                    items: ["Yalıtkan eldiven, tabure ve paspas mevcut; zeminde ıslaklık yok.", "Akım kesici ve topraklama devrede; 1000V üzeri işlerde ikinci gözetmen hazır."]
+                },
+                {
+                    title: "KİMYASAL KULLANIMI VE İŞ EKİPMANLARI",
+                    items: ["Kimyasal MGBF (MSDS) mevcut, havalandırma ve sağlık tedbirleri alınmış.", "İş ekipmanı operatörünün yetki belgesi ve ekipmanın periyodik kontrol raporu güncel."]
+                }
+            ],
+            signers: ["İşveren Vekili (Adı/Soyadı - Tarih - İmza)", "İdari İşler Müdürü (Adı/Soyadı - Tarih - İmza)"]
+        },
+        {
+            id: "DOC-22", code: "İSG-22", category: "3. Çalışma İzinleri (PTW)",
+            name: "Elektrik İş İzni Formu (7 Günlük Saha Onaylı)",
+            structureDesc: "Faaliyet / Tehlikeler / Önlemler + KKD + Özel İzin + 7 Günlük Saha & İSG Onayı",
+            metaFields: [
+                { key: "izinNo", label: "İzin No / Trafo-Pano", placeholder: "ELK-2026-01" },
+                { key: "baslangicTarih", label: "Başlangıç Tarihi", type: "date" },
+                { key: "ekipSorumlusu", label: "Yetkili Elektrikçi / EKAT No", placeholder: "Ad Soyad / Belge No" }
+            ],
+            type: "electricWorkPermit",
+            signers: ["6. Yetki ve Kabul (Elektrik İşletme Sorumlusu)", "9. İş Bitirme / Durdurma Onayı"]
+        },
+        {
+            id: "DOC-28", code: "İSG-28", category: "3. Çalışma İzinleri (PTW)",
+            name: "Enerji Açma / Verme İzin Formu",
+            structureDesc: "10 Enerji Tipi + 6 Birim Onayı + Bildirim/Elektrik/Buhar Kontrol Listesi",
+            metaFields: [
+                { key: "formKod", label: "Form Kod / Sıra No", placeholder: "EA-01 / 001" },
+                { key: "tanzimTarihi", label: "Tanzim Tarihi", type: "date" },
+                { key: "gecerliTarih", label: "Geçerli İzin Tarihi ve Saati", placeholder: "13.12.2026 / 09:00-18:00" },
+                { key: "enerjiYeri", label: "Enerjinin Kullanılacağı Yer", placeholder: "Bina / Hat / Pano" },
+                { key: "kullanimNedeni", label: "Enerji Kullanım Nedeni", placeholder: "Devreye alma / Test" },
+                { key: "muteahhit", label: "Müteahhit / Ekip Amiri / Personel Sayısı", placeholder: "Firma / Sorumlu / Sayı" }
+            ],
+            type: "energyPermit", mode: "open",
+            energyTypes: ["ELEKTRİK", "BASINÇLI HAVA", "BASINÇLI SU", "BUHAR", "SICAK SU", "AKARYAKITLI MOTOR", "BASINÇLI GAZ", "BASINÇLI SIVI", "LPG", "HİDROLİK"],
+            risks: ["1. Yangın riski", "2. Gaz parlaması / patlama", "3. Elektrik çarpması", "4. Sıcak sıvı/buhar yanığı", "5. Basınçlı akışkan fırlaması", "6. Ani makina hareketi", "7. Ürün hasarı", "8. Üretim duruşu"],
+            checkItems: [
+                "BİLDİRİM: Alan/makina amirine bilgi verildi ve onayı alındı mı?",
+                "BİLDİRİM: Lokal şalter veya vanası açık kalmış ekipman kontrol edildi mi?",
+                "BİLDİRİM: Acil durum ve müdahale planı personel tarafından biliniyor mu?",
+                "ELEKTRİK: Kablo tavası, güzergahı, kesiti ve koruma şalteri uygun mu?",
+                "ELEKTRİK: Kablo pabucu, civata kesiti, rondela ve sıkma torku kontrol edildi mi?",
+                "ELEKTRİK: Topraklama, kablo izolasyonu ve fazlar arası direnç (ohm) ölçüldü mü?",
+                "MEKANİK/AKIŞKAN: Bakım raporu incelendi, sistem gözle kontrol edildi ve karşı vana kapalı mı?"
+            ],
+            signers: ["Sorumlu Amir", "Alan Amiri", "Uygulama Personeli", "Sağlık / İş Güvenliği", "Güvenlik & Çevre", "Kapatma Onayı"]
+        },
+        {
+            id: "DOC-29", code: "İSG-29", category: "3. Çalışma İzinleri (PTW)",
+            name: "Enerji Kesme / Kapatma İzin Formu (EKED / LOTO)",
+            structureDesc: "10 Enerji Tipi + EKED 4 Adım Kontrolü (Bildirim, Kesme, Kilitleme, Etiketleme)",
+            metaFields: [
+                { key: "formKod", label: "Form Kod / Sıra No", placeholder: "EK-01 / 001" },
+                { key: "tanzimTarihi", label: "Tanzim Tarihi", type: "date" },
+                { key: "gecerliTarih", label: "Geçerli İzin Tarihi ve Saati", placeholder: "13.12.2026 / 08:00-17:00" },
+                { key: "enerjiYeri", label: "Enerjisi Kesilecek Alan / Makina", placeholder: "Trafo / Kesici / Hat" },
+                { key: "kullanimNedeni", label: "Enerji Kesme Nedeni", placeholder: "Bakım / Onarım" },
+                { key: "muteahhit", label: "Müteahhit / Ekip Amiri / Personel Sayısı", placeholder: "Firma / Sorumlu / Sayı" }
+            ],
+            type: "energyPermit", mode: "cut",
+            energyTypes: ["ELEKTRİK", "BASINÇLI HAVA", "BASINÇLI SU", "BUHAR", "SICAK SU", "AKARYAKITLI MOTOR", "BASINÇLI GAZ", "BASINÇLI SIVI", "LPG", "HİDROLİK"],
+            risks: ["1. Yangın riski", "2. Gaz parlaması / patlama", "3. Elektrik çarpması", "4. Sıcak sıvı/buhar yanığı", "5. Basınçlı akışkan fırlaması", "6. Ani makina hareketi", "7. Ürün hasarı", "8. Üretim duruşu"],
+            checkItems: [
+                "1. İlgili departman ve kişilere bilgi verildi mi?",
+                "2. Enerji kesildi mi ve gerilim/basınç yokluğu doğrulandı mı?",
+                "3. Kilitleme işlemi kişisel asma kilit ile yapıldı mı?",
+                "4. Etiketleme işlemi uyarı kartı asılarak tamamlandı mı?"
+            ],
+            signers: ["Sorumlu Amir", "Alan Amiri", "Uygulama Personeli", "Sağlık / İş Güvenliği", "Güvenlik & Çevre", "Kapatma Onayı"]
+        },
+        {
+            id: "DOC-31A", code: "İSG-31A", category: "3. Çalışma İzinleri (PTW)",
+            name: "Gece Çalışma İzin Formu",
+            structureDesc: "6 Gece Çalışma Gerekliliği (Evet/Hayır) + Tehlikeler/Önlemler + Onaylar",
+            metaFields: [
+                { key: "sozlesmeNo", label: "Sözleşme Adı / No", placeholder: "Sözleşme No" },
+                { key: "tarih", label: "Tarih", type: "date" },
+                { key: "calisanSayisi", label: "Çalışan Sayısı", placeholder: "0" },
+                { key: "taseron", label: "Taşeron / Tedarikçi", placeholder: "Firma Adı" },
+                { key: "bolge", label: "Bölge", placeholder: "Çalışma Bölgesi" },
+                { key: "aranacakYonetici", label: "Aranacak Yönetici ve Telefon Numarası", placeholder: "Ad Soyad - 05XX..." }
+            ],
+            type: "nightWorkPermit",
+            signers: ["İşveren Sorumlusu", "Altyüklenici Sorumlusu & Ustabaşı", "Proje Müdürü / Kısım Şefi", "İSG Mühendisi / Sorumlusu"]
+        },
+        {
+            id: "DOC-31B", code: "İSG-31B", category: "3. Çalışma İzinleri (PTW)",
+            name: "Geçici Trafik Düzeni İzin Formu",
+            structureDesc: "21 Trafik Planı & İşaretçi Kontrol Maddesi + 6 Öngörülen Risk + Birim Onayları",
+            metaFields: [
+                { key: "formKod", label: "Form Kod / İzin Sıra No", placeholder: "TD-01 / 001" },
+                { key: "tanzimTarihi", label: "Tanzim Tarihi", type: "date" },
+                { key: "gecerliTarih", label: "Geçerli İzin Tarihi ve Süresi", placeholder: "13.12.2026 / 3 Gün" },
+                { key: "alanTanimi", label: "Geçici Trafik Alan Tanımı", placeholder: "Yol / Kavşak / Saha Güzergahı" },
+                { key: "firma", label: "İşi Yapacak Firma / Müteahhit / Personel Sayısı", placeholder: "Firma Adı / Sayı" }
+            ],
+            type: "trafficPermit",
+            checkItems: [
+                "1. Geçici trafik plan ve dizaynı çıkarıldı mı?",
+                "2. Mevcut trafik planı ile çakışma alanları ve riskleri tayin edildi mi?",
+                "3. Yol genişlikleri, kaplama ve kurblar standartlara uygun mu?",
+                "4. Yaya kaldırımı, köprü ve menfez geçişleri standartlara uygun mu?",
+                "5. Yağmur suyu drenaj kanalları ve menholler yeterli kapasitede mi?",
+                "6. Personel, ağır vasıta, iş makinası ve acil durum araç trafiği plana işlendi mi?",
+                "7. Trafik ikaz/yönlendirme levhaları, hız limitleri ve park/manevra cepleri gösterildi mi?",
+                "8. Plan ilgili departmanlarla müzakere edildi ve trafik malzemeleri temin edildi mi?",
+                "9. Onaylı plan sahada uygulandı, bariyer/sinyalizasyon ve aydınlatmalar tamamlandı mı?",
+                "10. Güvenlik birimi dahil tüm personele duyuru yapıldı, trafik işaretçisi atandı ve plan asıldı mı?"
+            ],
+            signers: ["Sorumlu Amir", "Alan Amiri", "İlgili Amir", "Sağlık / İş Güvenliği", "Güvenlik & Çevre", "Kapatma Onayı"]
+        },
+        {
+            id: "DOC-07", code: "İSG-07", category: "4. Kaldırma, İletme ve İskele",
+            name: "Araç / İş Makinası Kontrol Formu",
+            structureDesc: "Şoför/Araç Bilgileri + 6 Belge Tarihi + 22 Genel Kontrol (Tamam/OG/MD)",
+            metaFields: [
+                { key: "sofor", label: "Şoför / Operatör Adı Soyadı", placeholder: "Ad Soyad" },
+                { key: "firma", label: "Firma İsmi", placeholder: "Firma Adı" },
+                { key: "ehliyet", label: "Ehliyet / Operatör Belgesi", placeholder: "B / C / E / G Sınıfı" },
+                { key: "bolge", label: "Çalışma Bölgesi", placeholder: "Bölge / Şantiye" },
+                { key: "aracTipi", label: "Araç / İş Makinası Türü", placeholder: "Ekskavatör / Kamyon / Vinç / Diğer" },
+                { key: "markaModelPlaka", label: "Marka / Model / Yıl / Plaka", placeholder: "Plaka / Seri No" }
+            ],
+            type: "vehicle",
+            docs: ["Ruhsat", "Trafik Sigortası", "Kasko", "Fenni Muayene", "Egzoz Emisyon Ölçümü", "SRC Belgesi"],
+            generalItems: ["Cam Silecekleri", "İlkyardım Çantası", "Radyo Teyp", "Emniyet Kemeri", "Bakım Kartı", "Stepne", "Yangın Söndürme Cihazı", "Basamaklar ve Tutamaklar", "Uzun Far", "Göstergeler", "Kabin İçi", "Kısa Far", "Korna", "Lastikler", "Takograf", "Fren Lambaları", "Geri Vites Lambası", "Dönüş Sinyalleri", "Geri Vites Sireni", "Park Lambaları", "Avadanlık Seti", "Sis Lambası"]
+        },
+        {
+            id: "DOC-10", code: "İSG-10", category: "4. Kaldırma, İletme ve İskele",
+            name: "Cephe Sepeti Günlük Kontrol Formu",
+            structureDesc: "18 Kontrol Kriteri (Evet / Hayır / Gereksiz) + Uygunluk Sonucu",
+            metaFields: [
+                { key: "projeKodu", label: "Proje Adı - Kodu", placeholder: "Proje Adı" },
+                { key: "calismaAlani", label: "Çalışma Alanı", placeholder: "Cephe / Blok" },
+                { key: "tarih", label: "Tarih", type: "date" }
+            ],
+            type: "checklist", options: ["Evet", "Hayır", "Gereksiz"],
+            defaultRows: [
+                "Kiralayan firma kontrol raporu güncel ve çalışılabilir onayı alınmış mı?",
+                "Sepet mekanik aksamları ve çelik halat sistemi gözle kontrol edildi mi?",
+                "Çelik halatlarda ilmik, paslanma, çap incelmesi, kırılma veya burulma var mı?",
+                "Sepet korkulukları ve tabanı 125 kg yatay yüke dayanıklı ve sağlam mı?",
+                "Sepete çıkacak yetkili personelin emniyet kemeri ve bağımsız dikey yaşam hattı hazır mı?",
+                "Sepetin istiap haddi levhası asılı ve alt çalışma izdüşümü geçişe kapatılmış mı?",
+                "Tamburlar, karşı ağırlıklar, üst bina bağlantıları ve kumanda manevra testi yapıldı mı?"
+            ],
+            extraNotesLabel: "Notlar", hasResultBox: true,
+            signers: ["Kontrol Eden (Adı-Soyadı / Tarih / İmza)", "Onaylayan (Adı-Soyadı / Tarih / İmza)"]
+        },
+        {
+            id: "DOC-21", code: "İSG-21", category: "4. Kaldırma, İletme ve İskele",
+            name: "Eklemli Platform (Manitou) Günlük Kontrol Formu",
+            structureDesc: "20 Kontrol Kriteri (Evet / Hayır / Gereksiz) + Uygunluk Sonucu",
+            metaFields: [
+                { key: "projeKodu", label: "Proje Adı - Kodu", placeholder: "Proje Adı" },
+                { key: "santiyeSefi", label: "Şantiye Şefi", placeholder: "Ad Soyad" },
+                { key: "tarih", label: "Tarih", type: "date" }
+            ],
+            type: "checklist", options: ["Evet", "Hayır", "Gereksiz"],
+            defaultRows: [
+                "Makine çevresinde gözle hasar, sızıntı ve tekerlek kontrolü yapıldı mı?",
+                "Bom, piston, pimler, dirsekler, hidrolik sistem ve döner tabla kontrol edildi mi?",
+                "Zemin yağ, sıvı ve moloz gibi kaydırıcı maddelerden arındırıldı mı?",
+                "Sepete personel çıkmadan önce bom ve yürüyüş manevra testleri yapıldı mı?",
+                "Sepet korkulukları, kapı kilidi, acil stop butonu ve frenler sağlam mı?",
+                "Göstergeler, uyarı ışıkları, sesli ikazlar ve elektrik aksamı sorunsuz mu?",
+                "Bağımsız yaşam hattı oluşturuldu ve operatör/personel KKD'leri giyildi mi?"
+            ],
+            extraNotesLabel: "Notlar", hasResultBox: true,
+            signers: ["Kontrol Eden (Adı-Soyadı / Tarih / İmza)", "Onaylayan (Adı-Soyadı / Tarih / İmza)"]
+        },
+        {
+            id: "DOC-23", code: "İSG-23", category: "4. Kaldırma, İletme ve İskele",
+            name: "Elektrik Motorlu Kaldırma Aracı Günlük Kontrol Formu",
+            structureDesc: "15 Kontrol Kriteri (500 kg Yük Sınırı, Halat/Tambur, Rüzgar) + Sonuç",
+            metaFields: [
+                { key: "projeKodu", label: "Proje Adı - Kodu", placeholder: "Proje Adı" },
+                { key: "seriNo", label: "Seri No", placeholder: "Ekipman Seri No" },
+                { key: "tarih", label: "Tarih", type: "date" }
+            ],
+            type: "checklist", options: ["Evet", "Hayır", "Gereksiz"],
+            defaultRows: [
+                "İşverenden çalışma izni alınmış ve motor/çelik aksam gözle kontrol edilmiş mi?",
+                "Halatlar, tambur, denge ağırlıkları, mapalar, makaralar ve pimler sağlam mı?",
+                "Çalışma sahası altı ikaz şeridiyle kapatılmış ve aydınlatma yeterli mi?",
+                "Rüzgar hızı çalışmaya elverişli ve kaldırılacak yük 500 kg sınırının altında mı?",
+                "Operatör yetkin/tecrübeli, kullanma talimatı asılı ve KKD'ler eksiksiz mi?",
+                "İş başlatılmadan önce kumanda ve elektrik aksamı test edildi mi?"
+            ],
+            extraNotesLabel: "Notlar", hasResultBox: true,
+            signers: ["Kontrol Eden (Adı-Soyadı / Tarih / İmza)", "Onaylayan (Adı-Soyadı / Tarih / İmza)"]
+        },
+        {
+            id: "DOC-27", code: "İSG-27", category: "4. Kaldırma, İletme ve İskele",
+            name: "Elektrikli Vantuz Günlük Kontrol Formu",
+            structureDesc: "15 Kontrol Kriteri (6-8 mbar Vakum, İkaz Devresi, Güvenlik Halatı) + Sonuç",
+            metaFields: [
+                { key: "projeKodu", label: "Proje Adı - Kodu", placeholder: "Proje Adı" },
+                { key: "calismaAlani", label: "Çalışma Alanı", placeholder: "Cephe / Montaj Alanı" },
+                { key: "tarih", label: "Tarih", type: "date" }
+            ],
+            type: "checklist", options: ["Evet", "Hayır", "Gereksiz"],
+            defaultRows: [
+                "Vantuz şasesi, ara/dahili kablolar, fişler ve şalter hasarsız mı?",
+                "Vakum motoru, hava boşaltma vanası ve basınç gösterge saati çalışıyor mu?",
+                "Hava hortumları, bağlantı kelepçeleri ve vantuz diyaframları sağlam mı?",
+                "Vantuzlama sırasında gösterge 6-8 mbar aralığında ve şalter kapalıyken 1 dk sabit kalıyor mu?",
+                "Elektrik kesintisi ikaz lambası devresi ve güvenlik halatı mevcut ve sağlam mı?"
+            ],
+            extraNotesLabel: "Notlar", hasResultBox: true,
+            signers: ["Kontrol Eden (Adı-Soyadı / Tarih / İmza)", "Onaylayan (Adı-Soyadı / Tarih / İmza)"]
+        },
+        {
+            id: "DOC-30", code: "İSG-30", category: "4. Kaldırma, İletme ve İskele",
+            name: "Forklift Günlük Kontrol Formu",
+            structureDesc: "20 Kontrol Kriteri (Çatallar, Asansör Eğim, Fren, İkazlar) + Sonuç",
+            metaFields: [
+                { key: "projeKodu", label: "Proje Adı - Kodu", placeholder: "Proje Adı" },
+                { key: "santiyeSefi", label: "Şantiye Şefi", placeholder: "Ad Soyad" },
+                { key: "tarih", label: "Tarih", type: "date" }
+            ],
+            type: "checklist", options: ["Evet", "Hayır", "Gereksiz"],
+            defaultRows: [
+                "Forklift çevresinde gözle hasar, yakıt, hidrolik, motor yağı ve radyatör sızıntı kontrolü yapıldı mı?",
+                "Lastik basınçları/deformasyonu ve göstergeler (yağ basıncı, çalışma saati, yakıt) kontrol edildi mi?",
+                "Çatallar, tespit mandalı, pimler, yük dayama korkuluğu ve operatör koruma kafesi sağlam mı?",
+                "Motor kayışları ile hidrolik, motor ve şanzıman yağ seviyeleri uygun mu?",
+                "Forklift tanıtım etiketi/kapasite plakası okunur durumda mı?",
+                "Gaz/yön kontrol pedalı, ayak freni, park freni ve direksiyon kumandası düzgün çalışıyor mu?",
+                "Asansör öne/arkaya eğim (tilt), yük kaldırma/indirme, korna ve ikaz ışıkları sorunsuz mu?"
+            ],
+            extraNotesLabel: "Notlar", hasResultBox: true,
+            signers: ["Kontrol Eden (Adı-Soyadı / Tarih / İmza)", "Onaylayan (Adı-Soyadı / Tarih / İmza)"]
+        },
+        {
+            id: "DOC-32", code: "İSG-32", category: "4. Kaldırma, İletme ve İskele",
+            name: "Gırgır Vinç Gözle Kontrol Formu",
+            structureDesc: "18 Gözle Kontrol Maddesi (Topraklama, 12mm Halat, Kova Mandalı, 90cm Korkuluk)",
+            metaFields: [
+                { key: "santiye", label: "Şantiye / Blok", placeholder: "Şantiye Adı" },
+                { key: "tarih", label: "Tarih", type: "date" }
+            ],
+            type: "checklist", options: ["Evet", "Hayır"],
+            defaultRows: [
+                "Vincin elektrik motoru topraklanmış ve şalteri otomatik (kaçak akım korumalı) mı?",
+                "Tambur yuvası çelik halat uzunluğu ile orantılı ve halat tamburdan dışarı fırlamamış mı?",
+                "Çelik halat çapı en az 12 mm olup sağlam ve özürsüz durumda mı?",
+                "Kovaya takılacak uç kısım yüksüklü ve kancada emniyet mandalı tertibatı var mı?",
+                "Vincin tespit edildiği kolon ahşap ise kesiti en az 20x20 cm mi?",
+                "Katlar arasında kovaya takılacak engel bulunmuyor ve malzeme kova yüksekliğini aşmıyor mu?",
+                "Taşınan malzeme uygun bağlanıyor ve kova sapı kenarında kilitli mandal var mı?",
+                "Operatörün emniyet kemeri, izole eldiveni ve lastik ayakkabısı mevcut mu?",
+                "Vincin tabanda durduğu ön yüzde bariyer ve çevresinde 90 cm yüksekliğinde korkuluk var mı?"
+            ],
+            extraNotesLabel: "Düşünceler",
+            signers: ["Kontrol Eden (Adı Soyadı / İmza)"]
+        },
+        {
+            id: "DOC-38", code: "İSG-38", category: "4. Kaldırma, İletme ve İskele",
+            name: "Hareketli Cephe İskelesi Günlük Kontrol Formu",
+            structureDesc: "19 Kontrol Maddesi (Taban Zemini, Kremayer/Pinyon Dişli, Ankraj, Fren)",
+            metaFields: [
+                { key: "proje", label: "Proje / Cephe Adı", placeholder: "Proje Adı" },
+                { key: "tarih", label: "Kontrol Tarihi", type: "date" }
+            ],
+            type: "checklist", options: ["Evet", "Hayır", "Gereksiz"],
+            defaultRows: [
+                "Taban zemini ve iskelenin doğru pozisyonda desteklenip kenetlendiği kontrol edildi mi?",
+                "Platform ile mastın yatay/dikey pozisyonları ve mast sabitleme vidaları kontrol edildi mi?",
+                "Uzaktan kumanda, acil durum düğmesi ve enerji düşürücünün işlevi test edildi mi?",
+                "Kremayer ve pinyon dişlisinin teması ile ana makara ve emniyet fren sistemi kontrol edildi mi?",
+                "Elektrik kablosunun serbestçe asılı olduğu ve kablo güzergahı kontrol edildi mi?",
+                "Platform sabitleme korkulukları, duvar ankrajları ve mast korumaları eksiksiz mi?",
+                "Gevşek/oynak parça bulunmadığı, şantiye emniyet önlemleri ve uyarı panoları doğrulandı mı?"
+            ],
+            extraNotesLabel: "Açıklama / Tespitler", hasResultBox: true,
+            signers: ["Kontrol Eden Yetkili", "Onaylayan Şantiye Şefi"]
+        },
+        {
+            id: "DOC-05", code: "İSG-05", category: "5. Saha Denetim, Rapor ve DÖF",
+            name: "Akaryakıt İstasyon Merkezi Kontrol Formu",
+            structureDesc: "İSG, Ex-Proof, Topraklama, LPG ve Dispenser Kontrolü (Var / Yok / Eksik)",
+            metaFields: [
+                { key: "istasyon", label: "İstasyon Adı / Kodu", placeholder: "İstasyon Adı" },
+                { key: "tarih", label: "Kontrol Tarihi", type: "date" },
+                { key: "kontrolEden", label: "Kontrol Eden", placeholder: "Ad Soyad" }
+            ],
+            type: "checklist", options: ["Var", "Yok", "Eksik"],
+            defaultRows: [
+                "Özlük dosyaları, anti-statik ayakkabı ve uygun iş elbiseleri mevcut mu?",
+                "Risk Değerlendirmesi, Acil Durum Planı, vaziyet projeleri ve TSE hizmet belgesi tam mı?",
+                "İlk yardım dolabı, soyunma alanları, dışa açılan kapılar ve yangın söndürme sistemleri uygun mu?",
+                "Ex-proof elektrik tesisatı, topraklama, paratoner ve tanker boşaltma topraklama hattı mevcut mu?",
+                "LPG tankı uyarı yazıları, emniyet valfleri, soğutma duşu ve 20 cm yükseklikte Ex-proof gaz dedektörü aktif mi?",
+                "Dispenser adası koruganları, araç topraklama hattı ve tank çevresi 180 cm tel örgü mevcut mu?",
+                "Basınçlı kap/kaldırma araçları periyodik raporları ile çalışanların İSG ve tehlikeli madde belgeleri tam mı?"
+            ],
+            extraNotesLabel: "Tespit Edilen Eksiklikler",
+            signers: ["İstasyon Sorumlusu", "İş Güvenliği Uzmanı"]
+        },
+        {
+            id: "DOC-08", code: "İSG-08", category: "5. Saha Denetim, Rapor ve DÖF",
+            name: "Aylık İşletme Kontrol Formu (Form No: F.19)",
+            structureDesc: "Personel/Sağlık/Eğitim İstatistikleri + Uygunsuzluk & Mevzuat Takip Tablosu",
+            metaFields: [
+                { key: "tarih", label: "Kontrol Tarihi", type: "date" },
+                { key: "personelSayisi", label: "Toplam Personel Sayısı", placeholder: "0" },
+                { key: "saglikEksik", label: "Sağlık Raporu Eksik Personel", placeholder: "0" },
+                { key: "egitimEksik", label: "İSG Eğitimi Eksik Personel", placeholder: "0" },
+                { key: "uygunsuzlukSayisi", label: "Uygunsuzluk / İş Kazası Sayısı", placeholder: "0 / 0" },
+                { key: "oncekiDurum", label: "Önceki Uygunsuzluk / Yapılan / Yapılmayan", placeholder: "0 / 0 / 0" }
+            ],
+            type: "nonconformityTable",
+            signers: ["Kontrolü Yapan (İSG Uzmanı)", "Çalışan Temsilcisi", "İşveren Temsilcisi"]
+        },
+        {
+            id: "DOC-09", code: "İSG-09", category: "5. Saha Denetim, Rapor ve DÖF",
+            name: "İSG Aylık Faaliyet Raporu",
+            structureDesc: "Rapor Dönemi + Ekip Organizasyonu + Ana Firma/Taşeron İstatistikleri",
+            metaFields: [
+                { key: "projeAdi", label: "Proje / Şantiye Adı", placeholder: "Proje Adı" },
+                { key: "raporNo", label: "Rapor No ve Dönemi (Ay / Yıl)", placeholder: "Rapor-01 / 2026" },
+                { key: "raporTarihi", label: "Rapor Tarihi", type: "date" },
+                { key: "hazirlayan", label: "Hazırlayan (İSG Uzmanı)", placeholder: "Ad Soyad" },
+                { key: "kontrolEden", label: "Kontrol Eden (Proje Müdürü)", placeholder: "Ad Soyad" }
+            ],
+            type: "monthlyReport"
+        },
+        {
+            id: "DOC-17", code: "İSG-17", category: "5. Saha Denetim, Rapor ve DÖF",
+            name: "Düzeltici / Önleyici Faaliyet (DÖF) / Düzeltme Talep Formu",
+            structureDesc: "Talep Eden + Yönetim Sistemleri Başkanı Kararı + Planlama + 1. & 2. Takip + Sonuç",
+            metaFields: [
+                { key: "dokumanNo", label: "Doküman No / Revizyon", placeholder: "DÖF-01 / Rev.00" },
+                { key: "dofNo", label: "DÖF No", placeholder: "2026-001" },
+                { key: "tarihSaat", label: "Tarih / Saat", placeholder: "13.12.2026 10:00" },
+                { key: "talepEden", label: "Talep Eden Adı Soyadı / Görevi", placeholder: "Ad Soyad / Unvan" },
+                { key: "calistigiBolum", label: "İlgili Bölüm / Birim Adı", placeholder: "Birim Adı" }
+            ],
+            type: "dofRequest",
+            signers: ["Talep Eden İmza", "Yönetim Sistemleri Başkanı Onay", "DÖF'ü Yapacak Birim Sorumlusu"]
+        },
+        {
+            id: "DOC-18", code: "İSG-18", category: "5. Saha Denetim, Rapor ve DÖF",
+            name: "Düzeltici ve Önleyici Faaliyet (DÖF) Takip Formu",
+            structureDesc: "DÖF No, İsteyen/İstenen Birim, Konu, Başlama/Kapanma Tarihi, Faaliyet Planı, Sonuç",
+            metaFields: [
+                { key: "firma", label: "İşletme / Proje Adı", placeholder: "İşletme Adı" },
+                { key: "yil", label: "Takip Yılı", placeholder: "2026" }
+            ],
+            type: "dofTracking",
+            signers: ["Hazırlayan (İSG Uzmanı)", "Onaylayan (İşveren Temsilcisi)"]
+        },
+        {
+            id: "DOC-33", code: "İSG-33", category: "5. Saha Denetim, Rapor ve DÖF",
+            name: "Günlük Faaliyet Raporu (Şantiye Mühendis / İSG Raporu)",
+            structureDesc: "Hava Şartları + Gün İçi & Gece Faaliyetler + Planlanan İşler + Uyarı/Ceza/İletişim Yazıları",
+            metaFields: [
+                { key: "santiye", label: "Şantiye / Site Adı", placeholder: "Şantiye Adı" },
+                { key: "raporNo", label: "Rapor Numarası", placeholder: "GFR-001" },
+                { key: "raporTarihi", label: "Rapor Tarihi", type: "date" },
+                { key: "sureBilgisi", label: "İşin Süresi / Geçen Gün / Kalan Gün / Toplam Personel", placeholder: "365 Gün / 115 / 250 / 45 Kişi" },
+                { key: "havaDurumu", label: "Hava Şartları ve Sıcaklık", placeholder: "Güneşli / 18°C" }
+            ],
+            type: "dailyActivityReport",
+            signers: ["Sorumlu Mühendis (İsim / İmza)", "Onay (İsim / İmza)"]
+        },
+        {
+            id: "DOC-34", code: "İSG-34", category: "5. Saha Denetim, Rapor ve DÖF",
+            name: "Günlük İSG Takip Formu",
+            structureDesc: "Kazasız Gün & Adam-Saat + Saha Faaliyetleri + İSG Eğitim/Denetim + Ramak Kala & Kaza",
+            metaFields: [
+                { key: "santiye", label: "Şantiye / Firma Adı", placeholder: "Şantiye Adı" },
+                { key: "raporTarihi", label: "Rapor Tarihi / Rapor No", placeholder: "13.12.2026 / No: 115" },
+                { key: "kazasizGun", label: "Son Kaza Tarihi / Kazasız Gün Sayısı / Toplam Adam-Saat", placeholder: "YOK / 115 Gün / 21.850 Adam-Saat" },
+                { key: "personelHava", label: "Toplam Personel / Hava Şartları / Rüzgar Hızı", placeholder: "17 Kişi / Güneşli / Sakin" }
+            ],
+            type: "dailyHseTracking",
+            signers: ["HSE Engineer (İsim / İmza)", "Şantiye Şefi (İsim / İmza)"]
+        },
+        {
+            id: "DOC-35", code: "İSG-35", category: "5. Saha Denetim, Rapor ve DÖF",
+            name: "Günlük Saha Kontrol Formu",
+            structureDesc: "18 Saha Güvenlik Kriteri (Evet / Hayır / Gereksiz) + Uygunluk Sonucu",
+            metaFields: [
+                { key: "projeKodu", label: "Proje Adı - Kodu", placeholder: "Proje Adı" },
+                { key: "calismaAlani", label: "Çalışma Alanı", placeholder: "Kat / Blok / Bölge" },
+                { key: "tarih", label: "Tarih", type: "date" }
+            ],
+            type: "checklist", options: ["Evet", "Hayır", "Gereksiz"],
+            defaultRows: [
+                "İşe başlamadan işçilerin KKD'leri ve özlük/İSG/sağlık evrakları kontrol edildi mi?",
+                "Montaj yapılacak katın aşağısı geçişe kapatıldı ve yaşam hatları kontrol edildi mi?",
+                "Uyarı ve ikaz levhaları eksiksiz yerleştirildi mi?",
+                "Sepetli çalışmalarda mekanik kontrol, boşta manevra testi, rüzgar kontrolü ve günlük form tamam mı?",
+                "Elektrikli el aletleri ve uzatma kabloları hasarsız ve kontrollü mü?",
+                "Kat, şaft ve asansör boşluğu korkulukları ile aydınlatma yeterli mi?",
+                "Sıcak çalışmalarda yangın tüpü, yanmaz battaniye hazır ve yanıcı maddeler uzaklaştırılmış mı?",
+                "İstifleme alanındaki malzemeler devrilmeyecek şekilde istiflenmiş ve yürüme yolları temiz mi?"
+            ],
+            extraNotesLabel: "Notlar", hasResultBox: true,
+            signers: ["Kontrol Eden (Adı-Soyadı / Tarih / İmza)", "Onaylayan (Adı-Soyadı / Tarih / İmza)"]
+        },
+        {
+            id: "DOC-11", code: "İSG-11", category: "6. Çalışan Temsilcisi Seçimi",
+            name: "Çalışan Temsilcisi Aday Duyurusu",
+            structureDesc: "Seçim Tarihi + 6 Adaylık İsim Listesi + Kapalı Oylama Duyurusu",
+            metaFields: [
+                { key: "firma", label: "Firma Unvanı", placeholder: "......... SAN. ve TİC. LTD. ŞTİ." },
+                { key: "duyuruTarihi", label: "Duyuru Tarihi", type: "date" },
+                { key: "secimTarihi", label: "Seçim Tarihi", type: "date" }
+            ],
+            type: "repCandidates",
+            signers: ["Onay (İşveren / İşveren Vekili)", "Onay (İSG Uzmanı / İK)"]
+        },
+        {
+            id: "DOC-12", code: "İSG-12", category: "6. Çalışan Temsilcisi Seçimi",
+            name: "Çalışan Temsilcisi Seçim Duyurusu",
+            structureDesc: "Başvuru Son Tarihi/Birimi + 5 Adaylık Şartı + En Fazla 6 Aday Kuralı",
+            metaFields: [
+                { key: "firma", label: "Firma Unvanı", placeholder: "......... SAN. ve TİC. LTD. ŞTİ." },
+                { key: "duyuruTarihi", label: "Duyuru Tarihi", type: "date" },
+                { key: "secimTarihi", label: "Seçim Tarihi", type: "date" },
+                { key: "sonBasvuruTarihi", label: "Son Başvuru Tarihi", type: "date" },
+                { key: "basvuruBirimi", label: "Başvuru Birimi", placeholder: "İnsan Kaynakları / İSG Birimi" }
+            ],
+            type: "repAnnouncement",
+            signers: ["Onay (İşveren / İşveren Vekili)", "Onay (İSG Uzmanı / Yetkili)"]
+        },
+        {
+            id: "DOC-13", code: "İSG-13", category: "6. Çalışan Temsilcisi Seçimi",
+            name: "Çalışan Temsilcisi Seçim Sonuçları Duyurusu",
+            structureDesc: "Baş Temsilci, Çalışan Temsilcisi ve 2 Yedek Üye Görev Dağılımı",
+            metaFields: [
+                { key: "firma", label: "Firma Unvanı", placeholder: "......... SAN. ve TİC. LTD. ŞTİ." },
+                { key: "duyuruTarihi", label: "Duyuru Tarihi", type: "date" },
+                { key: "secimTarihi", label: "Seçimin Yapıldığı Tarih", type: "date" }
+            ],
+            type: "repResults",
+            roles: ["Baş Temsilci", "Çalışan Temsilcisi", "Çalışan Temsilcisi (yedek)", "Çalışan Temsilcisi (yedek)"],
+            signers: ["Onay (İşveren / İşveren Vekili)", "Onay (İSG Uzmanı / Yetkili)"]
+        },
+        {
+            id: "DOC-14", code: "İSG-14", category: "6. Çalışan Temsilcisi Seçimi",
+            name: "Çalışan Temsilcisi Seçim Tutanağı",
+            structureDesc: "Toplam Çalışan / Kullanılan Oy + Aday Oy Dağılımı + Katılanlar Listesi",
+            metaFields: [
+                { key: "firma", label: "Firma / İşyeri Adı", placeholder: "Firma Adı" },
+                { key: "tarih", label: "Tutanak Tarihi", type: "date" },
+                { key: "toplamCalisan", label: "Toplam Çalışan Sayısı", placeholder: "0" },
+                { key: "kullanilanOy", label: "Kullanılan Oy Sayısı", placeholder: "0" }
+            ],
+            type: "repMinutes",
+            signers: ["İşveren / İşveren Vekili", "Seçim Katibi", "Çalışan Temsilcisi"]
+        },
+        {
+            id: "DOC-15", code: "İSG-15", category: "6. Çalışan Temsilcisi Seçimi",
+            name: "Çalışan Temsilcisi Seçimine Katılan Çalışanların İmza Listesi",
+            structureDesc: "30 Kişilik Seçime Katılım İmza Çizelgesi",
+            metaFields: [
+                { key: "firma", label: "Firma Unvanı", placeholder: "......... SAN. ve TİC. LTD. ŞTİ." },
+                { key: "tarih", label: "Seçim Tarihi", type: "date" }
+            ],
+            type: "repSignList",
+            signers: ["Onay (Seçim Kurulu 1)", "Onay (Seçim Kurulu 2)"]
+        },
+        {
+            id: "DOC-19", code: "İSG-19", category: "7. Eğitim ve Personel Giriş",
+            name: "Eğitim Değerlendirme ve Etkinlik Formu",
+            structureDesc: "Katılımcı Puanı (1-5) + Etkinlik Puanı (=Alınan/14*100) + Sınav Ortalaması",
+            metaFields: [
+                { key: "egitimKonusu", label: "Eğitim Programının Konusu", placeholder: "Temel İSG Eğitimi" },
+                { key: "egitimYeri", label: "Eğitim Yeri", placeholder: "Toplantı Salonu" },
+                { key: "egitimTarihi", label: "Tarih ve Süresi", placeholder: "13.12.2026 / 8 Saat" },
+                { key: "egitmen", label: "Eğitim Veren Uzman (Ad/Firma/Görev)", placeholder: "Ad Soyad / İSG Uzmanı" },
+                { key: "katilimci", label: "Katılımcı (Ad/Görev/Birim)", placeholder: "Ad Soyad / Birim" }
+            ],
+            type: "trainingEval",
+            part1Items: [
+                "Eğitim Konusu: Bilgilendirme, ilgi, program ve içerik uygunluğu",
+                "Eğitim Konusu: Beklentiyi karşılama, örnek çeşitliliği ve bireysel katkı",
+                "Eğitim Malzemesi: Basılı notlar ve görsel sunum materyalleri",
+                "Eğitici: Konu hakimiyeti, sunuş biçimi ve katılımcılarla iletişim",
+                "Eğitim Ortamı ve Süresi: Oturma düzeni, havalandırma, ikram ve süre yeterliliği"
+            ],
+            part2Items: [
+                "1. Eğitimin amacına ulaşma derecesi",
+                "2. Katılımcının eğitimi anlama kapasitesi",
+                "3. Katılımcının eğitime aktif katılımı",
+                "4. Bilgi ve bilinç düzeyinin artması",
+                "5. Eğitim sonucu personel beceri artışı",
+                "6. Eğitim sonucu personel performans artışı",
+                "7. Eğitimi alan personelin edindiği bilgileri işe yansıtması"
+            ],
+            signers: ["Değerlendirmeyi Yapan Adı/Soyadı - Görevi - Tarih - İmza"]
+        },
+        {
+            id: "DOC-20", code: "İSG-20", category: "7. Eğitim ve Personel Giriş",
+            name: "Eğitim Katılım Formu (28648 Sayılı Yönetmelik Ek-1)",
+            structureDesc: "Genel/Sağlık/Teknik Konular + 14 İşe Özel Konu + 20 Kişilik Katılımcı Listesi",
+            metaFields: [
+                { key: "egitimAmaci", label: "Eğitimin Amacı", placeholder: "Temel İSG Eğitimi" },
+                { key: "yer", label: "Yer", placeholder: "Eğitim Salonu" },
+                { key: "tarih", label: "Tarih", type: "date" },
+                { key: "firma", label: "Firma", placeholder: "Firma Adı" },
+                { key: "personelSayisi", label: "Personel Sayısı", placeholder: "20" },
+                { key: "egitimSuresi", label: "Eğitim Süresi", placeholder: "8 Saat" },
+                { key: "egiticiAd", label: "Eğitimi Veren Adı Soyadı", placeholder: "Ad Soyad" },
+                { key: "egiticiSertifika", label: "Eğitici Sertifika No", placeholder: "Sertifika No" }
+            ],
+            type: "trainingAttendance",
+            specialTopics: [
+                "Yüksekte çalışmalarda rüzgar etkisi, emniyet kemeri, yatay/dikey yaşam hattı ve düşüş durdurucu kullanımı",
+                "Sepetli ve yüksek çalışmalarda baret, çelik burunlu bot, telsiz iletişimi ve gözle sepet kontrolleri",
+                "Makine-ekipman kullanımında yetkinlik ve güvenli çalışma yöntemleri",
+                "Sıcak çalışmalarda yetkinlik, yangına karşı önlem ve ilk müdahale",
+                "Çalışma alanının geçişlere kapatılması ve iş öncesi yetkiliye bildirim",
+                "İş kazası ayrımının yapılabilmesi ve işe özgü risklerin bertaraf edilmesi"
+            ]
+        },
+        {
+            id: "DOC-36", code: "İSG-36", category: "7. Eğitim ve Personel Giriş",
+            name: "Günübirlik İşçi Giriş Tutanağı Formu",
+            structureDesc: "4 Kişilik Günübirlik İşçi İSG Talimat Taahhütnamesi ve Giriş İmza Kaydı",
+            metaFields: [
+                { key: "isyeri", label: "İşyeri / Şantiye Adı", placeholder: "İşyeri Unvanı" },
+                { key: "tarih", label: "Giriş Tarihi", type: "date" }
+            ],
+            type: "dailyWorkerEntry"
+        }
+    ];
+
+    let selectedCategory = "Tümü";
+    let activeFormId = null;
+    let savedStorage = JSON.parse(localStorage.getItem('isg_exact_39_v1') || '{}');
+
+    function autoResize(el) {
+        el.style.height = 'auto';
+        el.style.height = (el.scrollHeight + 4) + 'px';
+    }
+
+    function resizeAll() {
+        document.querySelectorAll('#formModal textarea').forEach(autoResize);
+    }
+
+    function renderCategoryBar() {
+        const bar = document.getElementById('categoryBar');
+        bar.innerHTML = categories.map(cat => {
+            const count = cat === "Tümü" ? formsCatalog.length : formsCatalog.filter(f => f.category === cat).length;
+            return `<button class="cat-btn ${selectedCategory === cat ? 'active' : ''}" onclick="selectCategory('${cat}')">${cat} (${count})</button>`;
+        }).join('');
+    }
+
+    function selectCategory(cat) {
+        selectedCategory = cat;
+        renderCategoryBar();
+        renderMainTable();
+    }
+
+    function renderMainTable() {
+        const q = (document.getElementById('searchInput').value || '').toLowerCase();
+        const tbody = document.getElementById('docTableBody');
+        tbody.innerHTML = '';
+
+        formsCatalog
+            .filter(d => selectedCategory === "Tümü" || d.category === selectedCategory)
+            .filter(d => d.name.toLowerCase().includes(q) || d.code.toLowerCase().includes(q) || d.category.toLowerCase().includes(q) || d.structureDesc.toLowerCase().includes(q))
+            .forEach(doc => {
+                const isSaved = !!savedStorage[doc.id];
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><span class="code-badge">${doc.code}</span></td>
+                    <td><span class="cat-tag">${doc.category}</span></td>
+                    <td><strong class="doc-name">${doc.name}</strong></td>
+                    <td style="color:var(--text-muted); font-size:0.8rem;">${doc.structureDesc}</td>
+                    <td>${isSaved ? '<span style="color:var(--accent-green); font-weight:bold;">✔ Kayıtlı</span>' : '<span style="color:var(--text-muted);">Boş Şablon</span>'}</td>
+                    <td>
+                        <button class="btn ${isSaved ? 'btn-green' : ''} btn-sm" onclick="openModal('${doc.id}')">
+                            ${isSaved ? '✏️ Düzenle' : '📝 Formu Aç'}
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+    }
+
+    function openModal(id) {
+        activeFormId = id;
+        const doc = formsCatalog.find(d => d.id === id);
+        const saved = savedStorage[id] || {};
+
+        document.getElementById('modalDocCode').textContent = doc.code;
+        document.getElementById('modalDocCat').textContent = doc.category;
+        document.getElementById('modalDocTitle').textContent = doc.name;
+
+        const container = document.getElementById('dynamicFormBody');
+        let html = '';
+
+        if (doc.metaFields && doc.metaFields.length) {
+            html += `<div class="meta-grid">`;
+            doc.metaFields.forEach(mf => {
+                const val = saved.meta?.[mf.key] || (mf.type === 'date' ? new Date().toISOString().split('T')[0] : '');
+                html += `<div class="form-group"><label>${mf.label}</label><input type="${mf.type || 'text'}" class="meta-input" data-key="${mf.key}" value="${val.replace(/"/g, '&quot;')}" placeholder="${mf.placeholder || ''}"></div>`;
+            });
+            html += `</div>`;
+        }
+
+        if (doc.type === 'checklist') {
+            const rows = saved.rows || doc.defaultRows.map(text => ({ text, choice: doc.options[0], note: '' }));
+            html += `<div class="form-table-wrap"><table class="form-table"><thead><tr><th style="width:45px;">No</th><th style="width:52%;">Kontrol Kriteri / Sorusu</th><th style="width:24%;">Seçim (${doc.options.join(' / ')})</th><th style="width:24%;">Açıklama / Not</th></tr></thead><tbody id="clBody">${rows.map((r, i) => buildChecklistRow(i, r, doc.options)).join('')}</tbody></table></div>
+            <button type="button" class="btn btn-outline btn-sm no-print" onclick="addChecklistRow()">+ Yeni Satır Ekle</button>`;
+            if (doc.extraNotesLabel) {
+                html += `<div class="form-group" style="margin-top:12px;"><label>${doc.extraNotesLabel}</label><textarea id="extraNotes" class="auto-textarea" rows="2" oninput="autoResize(this)">${saved.extraNotes || ''}</textarea></div>`;
+            }
+            if (doc.hasResultBox) {
+                const resChoice = saved.resultChoice || 'UYGUNDUR';
+                html += `<div class="meta-grid" style="margin-top:12px;"><div class="form-group"><label>KONTROL SONUCU</label><div class="radio-row"><label class="radio-pill"><input type="radio" name="resultChoice" value="UYGUNDUR" ${resChoice === 'UYGUNDUR' ? 'checked' : ''}> ✔ UYGUNDUR</label><label class="radio-pill"><input type="radio" name="resultChoice" value="UYGUN DEĞİLDİR" ${resChoice === 'UYGUN DEĞİLDİR' ? 'checked' : ''}> ✖ UYGUN DEĞİLDİR</label></div></div></div>`;
+            }
+        }
+
+        if (doc.type === 'weeklyPanelMatrix') {
+            const panos = saved.panos || ["PANO-1", "PANO-2", "PANO-3", "PANO-4", "PANO-5"];
+            html += `<div class="section-subtitle">Pano Bazlı Haftalık Kontrol Matrisi (✔ / Var / Yok / Pano No İşaretleyiniz)</div>
+            <div class="form-table-wrap"><table class="form-table"><thead><tr><th style="width:42%;">Kontrol Konusu</th>${panos.map((p, idx) => `<th><input type="text" class="wp-pano-hdr cell-input" data-idx="${idx}" value="${p.replace(/"/g, '&quot;')}"></th>`).join('')}</tr></thead><tbody>
+                ${doc.topics.map((tp, tIdx) => `<tr><td><strong>${tp}</strong></td>${panos.map((_, pIdx) => {
+                    const val = saved.matrix?.[`${tIdx}_${pIdx}`] || '';
+                    return `<td><input type="text" class="wp-mat-cell cell-input" data-key="${tIdx}_${pIdx}" value="${val.replace(/"/g, '&quot;')}" placeholder="✔ / -"></td>`;
+                }).join('')}</tr>`).join('')}
+            </tbody></table></div>`;
+        }
+
+        if (doc.type === 'nightWorkPermit') {
+            const reqs = [
+                "Yeterli aydınlatma var mı?",
+                "Ek izinlere ihtiyaç var mı?",
+                "Tüm çalışanlar kişisel koruyucu ekipman kullanıyor mu?",
+                "Gece çalışmasında güvenlik düşünüldü mü?",
+                "Ambulans aracı ve sağlık personeli var mı?",
+                "Teknik emniyet planlaması yapıldı mı?"
+            ];
+            html += `<div class="form-group" style="margin-bottom:12px;"><label>İşin Tanımı ve Ek İzinler</label><textarea id="nwDesc" class="auto-textarea" rows="2" oninput="autoResize(this)">${saved.nwDesc || ''}</textarea></div>
+            <div class="section-subtitle">Gece Çalışması Gereklilikleri</div>
+            <div class="form-table-wrap"><table class="form-table"><thead><tr><th style="width:65%;">Kontrol Maddesi</th><th style="width:35%;">Durum</th></tr></thead><tbody>
+                ${reqs.map((rq, idx) => `<tr><td><strong>${rq}</strong></td><td><div class="radio-row"><label class="radio-pill"><input type="radio" name="nw_req_${idx}" value="Evet" ${(saved.nwReqs?.[idx] || 'Evet') === 'Evet' ? 'checked' : ''}> Evet</label><label class="radio-pill"><input type="radio" name="nw_req_${idx}" value="Hayır" ${(saved.nwReqs?.[idx] || 'Evet') === 'Hayır' ? 'checked' : ''}> Hayır</label></div></td></tr>`).join('')}
+            </tbody></table></div>
+            <div class="meta-grid"><div class="form-group"><label>Tehlikeler</label><textarea id="nwHazards" class="auto-textarea" rows="3" oninput="autoResize(this)">${saved.nwHazards || ''}</textarea></div><div class="form-group"><label>Alınacak Önlemler</label><textarea id="nwMeasures" class="auto-textarea" rows="3" oninput="autoResize(this)">${saved.nwMeasures || ''}</textarea></div></div>
+            <div class="info-box"><strong>Ek:</strong> Çalışma alanlarını ve ışıklandırma pozisyonlarının gösterildiği yerleşim planı (plot plan) form ekinde bulundurulmalıdır.</div>`;
+        }
+
+        if (doc.type === 'trafficPermit') {
+            html += `<div class="form-group" style="margin-bottom:12px;"><label>Yapılacak İş Tanımı ve Ekip Bilgileri</label><textarea id="tpDesc" class="auto-textarea" rows="2" oninput="autoResize(this)">${saved.tpDesc || ''}</textarea></div>
+            <div class="section-subtitle">Geçici Trafik Düzeni Kontrol Listesi</div>
+            <div class="form-table-wrap"><table class="form-table"><thead><tr><th style="width:55%;">Kontrol Maddesi</th><th style="width:22%;">Durum</th><th style="width:23%;">Açıklama</th></tr></thead><tbody>
+                ${doc.checkItems.map((ci, idx) => `<tr><td>${ci}</td><td><div class="radio-row"><label class="radio-pill"><input type="radio" name="tp_chk_${idx}" value="EVET" ${(saved.tpChecks?.[idx]?.choice || 'EVET') === 'EVET' ? 'checked' : ''}> EVET</label><label class="radio-pill"><input type="radio" name="tp_chk_${idx}" value="HAYIR" ${(saved.tpChecks?.[idx]?.choice || 'EVET') === 'HAYIR' ? 'checked' : ''}> HAYIR</label></div></td><td><input type="text" class="tp-note cell-input" data-idx="${idx}" value="${(saved.tpChecks?.[idx]?.note || '').replace(/"/g, '&quot;')}"></td></tr>`).join('')}
+            </tbody></table></div>
+            <div class="form-group"><label>Alınması Gereken Önlemler / Düzeltici Faaliyetler</label><textarea id="tpMeasures" class="auto-textarea" rows="2" oninput="autoResize(this)">${saved.tpMeasures || ''}</textarea></div>`;
+        }
+
+        if (doc.type === 'dailyActivityReport') {
+            html += `
+                <div class="form-group" style="margin-bottom:12px;"><label>Şantiyede Yürütülen Faaliyetler ve Alt Taşeronlar (Gün İçi & Gece)</label><textarea id="darAct" class="auto-textarea" rows="4" oninput="autoResize(this)">${saved.darAct || ''}</textarea></div>
+                <div class="form-group" style="margin-bottom:12px;"><label>Planlanan İşler</label><textarea id="darPlan" class="auto-textarea" rows="3" oninput="autoResize(this)">${saved.darPlan || ''}</textarea></div>
+                <div class="form-group"><label>Uyarı Yazıları / Ceza Yazıları / İletişim Yazıları (Yazı No - İlgili Firma - Konu)</label><textarea id="darLetters" class="auto-textarea" rows="3" oninput="autoResize(this)">${saved.darLetters || ''}</textarea></div>
+            `;
+        }
+
+        if (doc.type === 'dailyHseTracking') {
+            html += `
+                <div class="form-group" style="margin-bottom:12px;"><label>Şantiyede Yürütülen Riskli Faaliyetler (Çelik Montaj, Yüksekte Çalışma, Manlift, Kaldırma, Kaynak, Taş Motoru vb.)</label><textarea id="dhtAct" class="auto-textarea" rows="3" oninput="autoResize(this)">${saved.dhtAct || ''}</textarea></div>
+                <div class="form-group" style="margin-bottom:12px;"><label>İş Sağlığı ve Güvenliği - Çevre Faaliyetleri (Sabah Toolbox, Saha Eğitimleri, KKD ve Bariyer Kontrolleri)</label><textarea id="dhtHse" class="auto-textarea" rows="4" oninput="autoResize(this)">${saved.dhtHse || ''}</textarea></div>
+                <div class="meta-grid">
+                    <div class="form-group"><label>Planlanan İSG İşleri & Lokal Saha Eğitimleri</label><textarea id="dhtPlan" class="auto-textarea" rows="2" oninput="autoResize(this)">${saved.dhtPlan || ''}</textarea></div>
+                    <div class="form-group"><label>Uyarı / İletişim / Ceza Yazıları ile Ramak Kala & İş Kazası Kayıtları</label><textarea id="dhtInc" class="auto-textarea" rows="2" oninput="autoResize(this)">${saved.dhtInc || ''}</textarea></div>
+                </div>
+            `;
+        }
+
+        if (doc.type === 'dailyWorkerEntry') {
+            const workers4 = saved.workers4 || [{ name: "", surname: "", time: "", sign: "" }, { name: "", surname: "", time: "", sign: "" }, { name: "", surname: "", time: "", sign: "" }, { name: "", surname: "", time: "", sign: "" }];
+            html += `
+                <div class="info-box">
+                    <strong>GÜNÜBİRLİK İŞÇİ GİRİŞ TAAHHÜTNAMESİ:</strong><br>
+                    Günübirlik işçi olarak geldiğim işyerine şahsıma tebliğ edilen ve asılı bulunan tüm iş sağlığı ve güvenliği talimatları ile uyarı levhalarına uyacağım. Tehlikeli, yasak ve bilmediğim bölgelere izinsiz veya yanımda nezaretçi olmadan girmeyeceğim. Bana kullanmam için verilecek tüm kişisel koruyucuları kullanacağım. Bilmediğim işleri yapmayacağım. Gerek kendi gerekse diğer çalışanların güvenliğini aksatmayacağım.
+                </div>
+                <div class="form-table-wrap"><table class="form-table"><thead><tr><th style="width:55px;">Kayıt</th><th>Adı</th><th>Soyadı</th><th>Tarih / Saat</th><th>İmza / Not</th></tr></thead><tbody>
+                    ${workers4.map((w, idx) => `<tr>
+                        <td><strong>#${idx + 1}</strong></td>
+                        <td><input type="text" class="dw-name cell-input" value="${(w.name || '').replace(/"/g, '&quot;')}" placeholder="Adı"></td>
+                        <td><input type="text" class="dw-surname cell-input" value="${(w.surname || '').replace(/"/g, '&quot;')}" placeholder="Soyadı"></td>
+                        <td><input type="text" class="dw-time cell-input" value="${(w.time || '').replace(/"/g, '&quot;')}" placeholder="Tarih / Saat"></td>
+                        <td><input type="text" class="dw-sign cell-input" value="${(w.sign || '').replace(/"/g, '&quot;')}" placeholder="İmza"></td>
+                    </tr>`).join('')}
+                </tbody></table></div>
+            `;
+        }
+
+        if (doc.type === 'groupedChecklist') {
+            doc.groups.forEach((grp, gIdx) => {
+                html += `<div class="section-subtitle">${grp.title}</div><div class="form-table-wrap"><table class="form-table"><thead><tr><th style="width:54%;">Kontrol Maddesi</th><th style="width:24%;">Tespit</th><th style="width:22%;">Açıklama</th></tr></thead><tbody>
+                    ${grp.items.map((it, iIdx) => { const key = `gc_${gIdx}_${iIdx}`; return `<tr><td>${it}</td><td><div class="radio-row">${['EVET', 'HAYIR', 'GEREKSİZ'].map(opt => `<label class="radio-pill"><input type="radio" name="${key}" value="${opt}" ${(saved.grouped?.[key]?.choice || 'EVET') === opt ? 'checked' : ''}> ${opt}</label>`).join('')}</div></td><td><input type="text" class="gc-note cell-input" data-key="${key}" value="${(saved.grouped?.[key]?.note || '').replace(/"/g, '&quot;')}"></td></tr>`; }).join('')}
+                </tbody></table></div>`;
+            });
+        }
+
+        if (doc.type === 'electricWorkPermit') {
+            const days = ["1. Gün", "2. Gün", "3. Gün", "4. Gün", "5. Gün", "6. Gün", "7. Gün"];
+            html += `<div class="meta-grid"><div class="form-group"><label>1. Faaliyet</label><textarea id="ewActivity" class="auto-textarea" rows="2" oninput="autoResize(this)">${saved.ewActivity || ''}</textarea></div><div class="form-group"><label>2. Belirlenen Tehlikeler</label><textarea id="ewHazards" class="auto-textarea" rows="2" oninput="autoResize(this)">${saved.ewHazards || ''}</textarea></div><div class="form-group"><label>3. Alınacak Önlemler</label><textarea id="ewMeasures" class="auto-textarea" rows="2" oninput="autoResize(this)">${saved.ewMeasures || ''}</textarea></div></div>
+            <div class="meta-grid"><div class="form-group"><label>4. KKD</label><input type="text" id="ewPpe" value="${(saved.ewPpe || 'İzole Eldiven, Ark Siperliği, İzole Ayakkabı, Baret').replace(/"/g, '&quot;')}"></div><div class="form-group"><label>5. Özel İzin</label><input type="text" id="ewSpecial" value="${(saved.ewSpecial || '').replace(/"/g, '&quot;')}"></div><div class="form-group"><label>8. Açıklama</label><input type="text" id="ewNotes" value="${(saved.ewNotes || '').replace(/"/g, '&quot;')}"></div></div>
+            <div class="section-subtitle">7. Onaylama (1 - 7. Gün Saha Mühendisi ve İSG Mühendisi Kontrolü)</div>
+            <div class="form-table-wrap"><table class="form-table" style="min-width:920px;"><thead><tr><th style="width:18%;">Yetkili</th>${days.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>
+                <tr><td><strong>Saha Mühendisi</strong></td>${days.map((_, i) => `<td><input type="text" class="ew-saha cell-input" value="${(saved.ewSaha?.[i] || '').replace(/"/g, '&quot;')}" placeholder="Saat/İmza"></td>`).join('')}</tr>
+                <tr><td><strong>İSG Mühendisi</strong></td>${days.map((_, i) => `<td><input type="text" class="ew-isg cell-input" value="${(saved.ewIsg?.[i] || '').replace(/"/g, '&quot;')}" placeholder="Saat/İmza"></td>`).join('')}</tr>
+            </tbody></table></div>`;
+        }
+
+        if (doc.type === 'colorCodeBoard') {
+            const periods = [{ p: "MART - NİSAN - MAYIS", def: "MAVİ" }, { p: "HAZİRAN - TEMMUZ - AĞUSTOS", def: "YEŞİL" }, { p: "EYLÜL - EKİM - KASIM", def: "SARI" }, { p: "ARALIK - OCAK - ŞUBAT", def: "KIRMIZI" }];
+            html += `<div class="form-table-wrap"><table class="form-table"><thead><tr><th>3 Aylık Periyot</th><th>Renk Kodu</th></tr></thead><tbody>${periods.map((item, idx) => `<tr><td><strong>${item.p}</strong></td><td><input type="text" class="cc-color cell-input" value="${(saved.ccColors?.[idx] || item.def).replace(/"/g, '&quot;')}"></td></tr>`).join('')}</tbody></table></div>
+            <div class="info-box">Renk kodu olmayan elektrikli el aletleri ve prizler kullanılmadan önce şantiye elektrikçileri tarafından kontrol edilmelidir. Hasarlı kablo ve prizler kullanılamaz.</div>`;
+        }
+
+        if (doc.type === 'panelGrounding') {
+            const pRows = saved.pgRows || [{ zone: "Tünel Dışı", panoNo: "PANO-01", rcd: "VAR", bodyGnd: "VAR", cableGnd: "VAR", extraGnd: "VAR", measOhm: "" }];
+            html += `<div class="form-table-wrap"><table class="form-table" style="min-width:980px;"><thead><tr><th>Bölge</th><th>Pano No</th><th>Kaçak Akım Rölesi</th><th>Gövde Topraklama</th><th>Kablo Topraklama</th><th>Tank/Konteynır/El Aleti Topraklama</th><th>Ölçüm (Ω)</th></tr></thead><tbody id="pgBody">${pRows.map(r => buildPgRow(r)).join('')}</tbody></table></div><button type="button" class="btn btn-outline btn-sm no-print" onclick="addPgRow()">+ Pano Ekle</button>`;
+        }
+
+        if (doc.type === 'energyPermit') {
+            const checkedE = saved.epTypes || ["ELEKTRİK"], checkedR = saved.epRisks || [];
+            html += `<div class="section-subtitle">Enerji Tipi</div><div class="check-grid">${doc.energyTypes.map(et => `<label class="radio-pill"><input type="checkbox" class="ep-etype" value="${et}" ${checkedE.includes(et) ? 'checked' : ''}> ${et}</label>`).join('')}</div>
+            <div class="section-subtitle">Öngörülen Riskler</div><div class="check-grid">${doc.risks.map(rk => `<label class="radio-pill"><input type="checkbox" class="ep-risk" value="${rk}" ${checkedR.includes(rk) ? 'checked' : ''}> ${rk}</label>`).join('')}</div>
+            <div class="form-group" style="margin-bottom:12px;"><label>Alınması Gereken Önlemler</label><textarea id="epMeasures" class="auto-textarea" rows="2" oninput="autoResize(this)">${saved.epMeasures || ''}</textarea></div>
+            <div class="form-table-wrap"><table class="form-table"><thead><tr><th style="width:52%;">Kontrol Maddesi</th><th style="width:22%;">Durum</th><th style="width:26%;">Açıklama</th></tr></thead><tbody>${doc.checkItems.map((ci, idx) => `<tr><td>${ci}</td><td><div class="radio-row"><label class="radio-pill"><input type="radio" name="ep_chk_${idx}" value="EVET" ${(saved.epChecks?.[idx]?.choice || 'EVET') === 'EVET' ? 'checked' : ''}> EVET</label><label class="radio-pill"><input type="radio" name="ep_chk_${idx}" value="HAYIR" ${(saved.epChecks?.[idx]?.choice || 'EVET') === 'HAYIR' ? 'checked' : ''}> HAYIR</label></div></td><td><input type="text" class="ep-cnote cell-input" data-idx="${idx}" value="${(saved.epChecks?.[idx]?.note || '').replace(/"/g, '&quot;')}"></td></tr>`).join('')}</tbody></table></div>`;
+        }
+
+        if (doc.type === 'teams') {
+            doc.teams.forEach((teamName, tIdx) => {
+                html += `<div class="section-subtitle">${teamName}</div><div class="form-table-wrap"><table class="form-table"><thead><tr><th>Adı ve Soyadı</th><th>Görevi</th><th>Telefon</th></tr></thead><tbody>`;
+                doc.roles.forEach((role, rIdx) => { const rk = `t_${tIdx}_r_${rIdx}`; html += `<tr><td><input type="text" class="team-input cell-input" data-row="${rk}" data-col="name" value="${(saved.teamData?.[rk]?.name || '').replace(/"/g, '&quot;')}"></td><td><strong>${role}</strong></td><td><input type="text" class="team-input cell-input" data-row="${rk}" data-col="duty" value="${(saved.teamData?.[rk]?.duty || '').replace(/"/g, '&quot;')}"></td></tr>`; });
+                html += `</tbody></table></div>`;
+            });
+        }
+
+        if (doc.type === 'drill') {
+            html += `<div class="form-group" style="margin-bottom:12px;"><label>Senaryo</label><textarea id="drillScenario" class="auto-textarea" rows="2" oninput="autoResize(this)">${saved.drillScenario || ''}</textarea></div>
+            <div class="form-table-wrap"><table class="form-table"><thead><tr><th>Kriter</th><th>Puan (1-5)</th></tr></thead><tbody>${doc.criteria.map((c, idx) => `<tr><td><strong>${c}</strong></td><td><div class="radio-row">${[1,2,3,4,5].map(n => `<label class="radio-pill"><input type="radio" name="drill_score_${idx}" value="${n}" ${String(saved.scores?.[idx] || '4') === String(n) ? 'checked' : ''}> ${n}</label>`).join('')}</div></td></tr>`).join('')}</tbody></table></div>
+            <div class="form-group" style="margin-bottom:12px;"><label>Yorum</label><textarea id="drillComment" class="auto-textarea" rows="2" oninput="autoResize(this)">${saved.drillComment || ''}</textarea></div>
+            ${doc.opSteps.map((step, sIdx) => `<div class="form-group" style="margin-bottom:8px;"><label>${step}</label><textarea class="op-step-input auto-textarea" rows="2" oninput="autoResize(this)">${saved.opSteps?.[sIdx] || ''}</textarea></div>`).join('')}`;
+        }
+
+        if (doc.type === 'emergencyNumbers') {
+            html += `<div class="form-table-wrap"><table class="form-table"><thead><tr><th>Birim / Yetkili</th><th>Telefon Numarası</th></tr></thead><tbody>${doc.rows.map((r, idx) => `<tr><td><strong>${r.title}</strong></td><td><input type="text" class="em-phone-input cell-input" value="${(saved.phones?.[idx] !== undefined ? saved.phones[idx] : r.defaultPhone).replace(/"/g, '&quot;')}"></td></tr>`).join('')}</tbody></table></div>`;
+        }
+
+        if (doc.type === 'ignitionSources') {
+            html += `<div class="form-table-wrap"><table class="form-table"><thead><tr><th style="width:40%;">Olası Kaynaklar</th><th style="width:20%;">Alakalı</th><th style="width:40%;">Geçerlilik Sebebi</th></tr></thead><tbody>${doc.sources.map((src, idx) => `<tr><td><strong>${src}</strong></td><td><div class="radio-row"><label class="radio-pill"><input type="radio" name="ign_rel_${idx}" value="Evet" ${(saved.ignition?.[idx]?.rel || 'Hayır') === 'Evet' ? 'checked' : ''}> Evet</label><label class="radio-pill"><input type="radio" name="ign_rel_${idx}" value="Hayır" ${(saved.ignition?.[idx]?.rel || 'Hayır') === 'Hayır' ? 'checked' : ''}> Hayır</label></div></td><td><textarea class="ign-reason auto-textarea" rows="1" oninput="autoResize(this)">${saved.ignition?.[idx]?.reason || ''}</textarea></td></tr>`).join('')}</tbody></table></div>`;
+        }
+
+        if (doc.type === 'vehicle') {
+            html += `<div class="section-subtitle">Belge Kontrolleri</div><div class="form-table-wrap"><table class="form-table"><thead><tr><th>Belge</th><th>Başlangıç</th><th>Bitiş</th></tr></thead><tbody>${doc.docs.map((dName, idx) => `<tr><td><strong>${dName}</strong></td><td><input type="date" class="veh-doc-start cell-input" value="${saved.vehDocs?.[idx]?.start || ''}"></td><td><input type="date" class="veh-doc-end cell-input" value="${saved.vehDocs?.[idx]?.end || ''}"></td></tr>`).join('')}</tbody></table></div>
+            <div class="section-subtitle">Genel Kontroller</div><div class="form-table-wrap"><table class="form-table"><thead><tr><th>Kontrol Elemanı</th><th>Durum</th></tr></thead><tbody>${doc.generalItems.map((item, idx) => `<tr><td><strong>${item}</strong></td><td><div class="radio-row">${['Tamam', 'OG', 'MD'].map(opt => `<label class="radio-pill"><input type="radio" name="veh_gen_${idx}" value="${opt}" ${(saved.vehGen?.[idx] || 'Tamam') === opt ? 'checked' : ''}> ${opt}</label>`).join('')}</div></td></tr>`).join('')}</tbody></table></div>`;
+        }
+
+        if (doc.type === 'nonconformityTable') {
+            const ncRows = saved.ncRows || [{ desc: "", law: "", person: "", action: "", status: "Açık" }];
+            html += `<div class="form-table-wrap"><table class="form-table"><thead><tr><th style="width:45px;">No</th><th>Uygunsuzluk</th><th>Mevzuat</th><th>Sorumlu</th><th>Düzeltme</th><th>Durum</th></tr></thead><tbody id="ncBody">${ncRows.map((r, i) => buildNcRow(i, r)).join('')}</tbody></table></div><button type="button" class="btn btn-outline btn-sm no-print" onclick="addNcRow()">+ Yeni Satır</button>`;
+        }
+
+        if (doc.type === 'monthlyReport') {
+            html += `<div class="form-group" style="margin-bottom:10px;"><label>İSG Ekip Organizasyonu</label><textarea id="mrTeam" class="auto-textarea" rows="2" oninput="autoResize(this)">${saved.mrTeam || ''}</textarea></div><div class="form-group" style="margin-bottom:10px;"><label>İstatistiksel Kayıtlar (Personel, Kaza, Ramak Kala, Eğitim)</label><textarea id="mrStats" class="auto-textarea" rows="3" oninput="autoResize(this)">${saved.mrStats || ''}</textarea></div><div class="form-group"><label>Yazışmalar, Korkuluk ve Faaliyet Özeti</label><textarea id="mrActivities" class="auto-textarea" rows="3" oninput="autoResize(this)">${saved.mrActivities || ''}</textarea></div>`;
+        }
+
+        if (doc.type === 'repCandidates') {
+            const cands = saved.candidates || ["", "", "", "", "", ""];
+            html += `<div class="form-table-wrap"><table class="form-table"><thead><tr><th style="width:60px;">No</th><th>Aday Adı Soyadı</th><th>Bölümü / Görevi</th></tr></thead><tbody>${cands.map((c, idx) => `<tr><td><strong>${idx + 1}.</strong></td><td><input type="text" class="cand-name cell-input" value="${((typeof c === 'object' ? c.name : c) || '').replace(/"/g, '&quot;')}"></td><td><input type="text" class="cand-dept cell-input" value="${((typeof c === 'object' ? c.dept : '') || '').replace(/"/g, '&quot;')}"></td></tr>`).join('')}</tbody></table></div>`;
+        }
+
+        if (doc.type === 'repAnnouncement') {
+            html += `<div class="info-box">Adaylık Şartları: 1. Tam zamanlı çalışma, 2. En az 3 yıl kıdem, 3. Sicilinde ihtar/ceza bulunmaması, 4. Kamu haklarından mahrum olmama, 5. En az ortaokul mezunu olma. En fazla 6 aday katılabilir.</div>`;
+        }
+
+        if (doc.type === 'repResults') {
+            html += `<div class="form-table-wrap"><table class="form-table"><thead><tr><th>Göreve Seçilen</th><th>Görevi</th></tr></thead><tbody>${doc.roles.map((role, idx) => `<tr><td><input type="text" class="rep-res-name cell-input" value="${(saved.repRes?.[idx] || '').replace(/"/g, '&quot;')}"></td><td><strong>${role}</strong></td></tr>`).join('')}</tbody></table></div>`;
+        }
+
+        if (doc.type === 'repMinutes') {
+            const votes = saved.votes || [{ name: "", count: "" }, { name: "", count: "" }];
+            const voters = saved.voters || Array.from({ length: 6 }, () => ({ name: "", duty: "", date: "" }));
+            html += `<div class="section-subtitle">Aday Oy Dağılımı</div><div class="form-table-wrap"><table class="form-table"><thead><tr><th>Aday Adı Soyadı</th><th>Oy Sayısı</th></tr></thead><tbody id="voteBody">${votes.map(v => buildVoteRow(v)).join('')}</tbody></table></div><button type="button" class="btn btn-outline btn-sm no-print" onclick="addVoteRow()">+ Aday Ekle</button>
+            <div class="section-subtitle">Seçime Katılanlar</div><div class="form-table-wrap"><table class="form-table"><thead><tr><th style="width:50px;">No</th><th>Adı Soyadı</th><th>Görev</th><th>Tarih/İmza</th></tr></thead><tbody id="voterBody">${voters.map((vr, i) => buildVoterRow(i, vr)).join('')}</tbody></table></div><button type="button" class="btn btn-outline btn-sm no-print" onclick="addVoterRow()">+ Katılımcı Ekle</button>`;
+        }
+
+        if (doc.type === 'repSignList') {
+            const list30 = saved.list30 || Array.from({ length: 30 }, () => ({ name: "", sign: "" }));
+            html += `<div class="form-table-wrap"><table class="form-table"><thead><tr><th style="width:55px;">Sayı</th><th>Adı Soyadı</th><th>İmza</th></tr></thead><tbody>${list30.map((item, idx) => `<tr><td><strong>${idx + 1}</strong></td><td><input type="text" class="sl30-name cell-input" value="${(item.name || '').replace(/"/g, '&quot;')}"></td><td><input type="text" class="sl30-sign cell-input" value="${(item.sign || '').replace(/"/g, '&quot;')}"></td></tr>`).join('')}</tbody></table></div>`;
+        }
+
+        if (doc.type === 'workPermit') {
+            const checkedTypes = saved.workTypes || [];
+            const wpWorkers = saved.wpWorkers || Array.from({ length: 4 }, () => ({ name: "", duty: "" }));
+            const wpRisks = saved.wpRisks || Array.from({ length: 4 }, () => ({ risk: "", measure: "" }));
+            html += `<div class="section-subtitle">İş Türü</div><div class="check-grid">${doc.workTypes.map(wt => `<label class="radio-pill"><input type="checkbox" class="wp-type-cb" value="${wt}" ${checkedTypes.includes(wt) ? 'checked' : ''}> ${wt}</label>`).join('')}</div>
+            <div class="section-subtitle">Çalışacak Personel</div><div class="form-table-wrap"><table class="form-table"><thead><tr><th style="width:50px;">No</th><th>Ad / Soyad</th><th>Görev / Unvan</th></tr></thead><tbody id="wpWorkerBody">${wpWorkers.map((w, i) => buildWpWorkerRow(i, w)).join('')}</tbody></table></div><button type="button" class="btn btn-outline btn-sm no-print" onclick="addWpWorkerRow()">+ Personel Ekle</button>
+            <div class="form-group" style="margin:10px 0;"><label>Yapılacak İş Tanımı</label><textarea id="wpJobDesc" class="auto-textarea" rows="2" oninput="autoResize(this)">${saved.wpJobDesc || ''}</textarea></div>
+            <div class="form-table-wrap"><table class="form-table"><thead><tr><th style="width:50px;">No</th><th>Öngörülen Riskler</th><th>Alınacak Önlemler</th></tr></thead><tbody>${wpRisks.map((rm, idx) => `<tr><td><strong>${idx + 1}</strong></td><td><textarea class="wp-risk auto-textarea" rows="2" oninput="autoResize(this)">${rm.risk || ''}</textarea></td><td><textarea class="wp-measure auto-textarea" rows="2" oninput="autoResize(this)">${rm.measure || ''}</textarea></td></tr>`).join('')}</tbody></table></div>
+            ${doc.specialCheckGroups.map((grp, gIdx) => `<p style="color:var(--accent-amber); font-weight:bold; font-size:0.84rem; margin:8px 0 4px 0;">${grp.title}</p><div class="form-table-wrap"><table class="form-table"><thead><tr><th>Kontrol Maddesi</th><th>Durum</th></tr></thead><tbody>${grp.items.map((it, iIdx) => { const key = `wp_sc_${gIdx}_${iIdx}`; return `<tr><td>${it}</td><td><div class="radio-row">${['Evet', 'Hayır', 'Kapsam Dışı'].map(opt => `<label class="radio-pill"><input type="radio" name="${key}" value="${opt}" ${(saved.wpSpecial?.[key] || 'Evet') === opt ? 'checked' : ''}> ${opt}</label>`).join('')}</div></td></tr>`; }).join('')}</tbody></table></div>`).join('')}`;
+        }
+
+        if (doc.type === 'dofRequest') {
+            html += `<div class="meta-grid"><div class="form-group"><label>Uygunsuzluk / Risk Tanımı</label><textarea id="dofDesc" class="auto-textarea" rows="2" oninput="autoResize(this)">${saved.dofDesc || ''}</textarea></div><div class="form-group"><label>Faaliyet Önerisi</label><textarea id="dofSuggestion" class="auto-textarea" rows="2" oninput="autoResize(this)">${saved.dofSuggestion || ''}</textarea></div></div>
+            <div class="meta-grid"><div class="form-group"><label>Talep Türü</label><select id="dofType"><option value="Düzeltici Faaliyet">Düzeltici Faaliyet</option><option value="Önleyici Faaliyet">Önleyici Faaliyet</option><option value="Düzeltme Talebi">Düzeltme Talebi</option></select></div><div class="form-group"><label>Planlanan Faaliyet</label><input type="text" id="dofPlanned" value="${(saved.dofPlanned || '').replace(/"/g, '&quot;')}"></div><div class="form-group"><label>Termin Tarihi</label><input type="date" id="dofPlanDate" value="${saved.dofPlanDate || ''}"></div><div class="form-group"><label>Sonuç</label><input type="text" id="dofFinalResult" value="${(saved.dofFinalResult || 'Faaliyet Kapanmıştır').replace(/"/g, '&quot;')}"></div></div>`;
+        }
+
+        if (doc.type === 'dofTracking') {
+            const trkRows = saved.trkRows || Array.from({ length: 4 }, () => ({ type: "Düzeltici", dofNo: "", reqUnit: "", targetUnit: "", topic: "", startDate: "", endDate: "", plan: "" }));
+            html += `<div class="form-table-wrap"><table class="form-table" style="min-width:950px;"><thead><tr><th style="width:45px;">No</th><th>Tür</th><th>DÖF No</th><th>İsteyen</th><th>İstenen</th><th>Konu</th><th>Başlama</th><th>Kapanma</th><th>Plan & Sonuç</th></tr></thead><tbody id="dofTrkBody">${trkRows.map((r, i) => buildDofTrkRow(i, r)).join('')}</tbody></table></div><button type="button" class="btn btn-outline btn-sm no-print" onclick="addDofTrkRow()">+ Yeni DÖF Kaydı</button>`;
+        }
+
+        if (doc.type === 'trainingEval') {
+            html += `<div class="section-subtitle">Bölüm 1: Eğitimin Değerlendirilmesi (1-5 Puan)</div><div class="form-table-wrap"><table class="form-table"><thead><tr><th>Değerlendirme Alanı</th><th>Puan</th></tr></thead><tbody>${doc.part1Items.map((it, idx) => `<tr><td>${it}</td><td><div class="radio-row">${[5,4,3,2,1].map(n => `<label class="radio-pill"><input type="radio" name="te_p1_${idx}" value="${n}" ${String(saved.tePart1?.[idx] || '5') === String(n) ? 'checked' : ''}> ${n}</label>`).join('')}</div></td></tr>`).join('')}</tbody></table></div>
+            <div class="section-subtitle">Bölüm 2: Eğitim Etkinliği (2: Evet | 1: Kısmen | 0: Hayır)</div><div class="form-table-wrap"><table class="form-table"><thead><tr><th>Değerlendirme Kriteri</th><th>Puan</th></tr></thead><tbody>${doc.part2Items.map((it, idx) => `<tr><td>${it}</td><td><div class="radio-row">${[{v:2, l:'2'}, {v:1, l:'1'}, {v:0, l:'0'}].map(o => `<label class="radio-pill"><input type="radio" name="te_p2_${idx}" value="${o.v}" onchange="calcTrainingScore()" ${String(saved.tePart2?.[idx] !== undefined ? saved.tePart2[idx] : '2') === String(o.v) ? 'checked' : ''}> ${o.l}</label>`).join('')}</div></td></tr>`).join('')}</tbody></table></div>
+            <div class="score-summary"><div><strong>Alınan Puan:</strong> <span id="teRawScore">14</span> / 14</div><div><strong>Değerlendirme Puanı:</strong> <span id="teEvalPct">100.0</span></div><div style="display:flex; align-items:center; gap:8px;"><strong>Sınav Puanı:</strong><input type="number" id="teExamScore" min="0" max="100" value="${saved.teExamScore || ''}" oninput="calcTrainingScore()" style="width:85px; background:var(--bg-input); border:1px solid #374151; color:#fff; padding:5px; border-radius:4px;"></div><div><strong>Etkinlik Oranı:</strong> <span id="teFinalRate" style="color:var(--accent-green); font-weight:bold;">%100.0</span></div></div>`;
+        }
+
+        if (doc.type === 'trainingAttendance') {
+            const attList = saved.attList || Array.from({ length: 20 }, () => ({ name: "", duty: "", sign: "" }));
+            html += `<div class="section-subtitle">İşe Özel Konular</div><div class="form-table-wrap"><table class="form-table"><thead><tr><th>Eğitim Konusu</th><th>Durum</th></tr></thead><tbody>${doc.specialTopics.map((st, idx) => `<tr><td>• ${st}</td><td><div class="radio-row"><label class="radio-pill"><input type="radio" name="ta_sp_${idx}" value="Evet" ${(saved.taSpecial?.[idx] || 'Evet') === 'Evet' ? 'checked' : ''}> Evet</label><label class="radio-pill"><input type="radio" name="ta_sp_${idx}" value="Hayır" ${(saved.taSpecial?.[idx] || 'Evet') === 'Hayır' ? 'checked' : ''}> Hayır</label></div></td></tr>`).join('')}</tbody></table></div>
+            <div class="section-subtitle">Katılımcı Listesi (20 Kişilik)</div><div class="form-table-wrap"><table class="form-table"><thead><tr><th style="width:50px;">No</th><th>Adı - Soyadı</th><th>Görevi</th><th>İmza</th></tr></thead><tbody>${attList.map((p, idx) => `<tr><td><strong>${idx + 1}</strong></td><td><input type="text" class="ta-name cell-input" value="${(p.name || '').replace(/"/g, '&quot;')}"></td><td><input type="text" class="ta-duty cell-input" value="${(p.duty || '').replace(/"/g, '&quot;')}"></td><td><input type="text" class="ta-sign cell-input" value="${(p.sign || '').replace(/"/g, '&quot;')}"></td></tr>`).join('')}</tbody></table></div>`;
+        }
+
+        if (doc.signers && doc.signers.length) {
+            html += `<div class="meta-grid" style="margin-top:16px;">`;
+            doc.signers.forEach((sLabel, sIdx) => {
+                const sVal = saved.signers?.[sIdx] || '';
+                html += `<div class="form-group"><label>${sLabel}</label><input type="text" class="signer-input" data-idx="${sIdx}" value="${sVal.replace(/"/g, '&quot;')}" placeholder="Ad Soyad / Unvan / İmza"></div>`;
+            });
+            html += `</div>`;
+        }
+
+        container.innerHTML = html;
+        document.getElementById('formModal').classList.add('open');
+        if (doc.type === 'trainingEval') calcTrainingScore();
+        setTimeout(resizeAll, 30);
+    }
+
+    function buildChecklistRow(idx, r, options) { return `<tr><td><strong>${idx + 1}</strong></td><td><textarea class="cl-text auto-textarea" rows="2" oninput="autoResize(this)">${r.text}</textarea></td><td><div class="radio-row">${options.map(opt => `<label class="radio-pill"><input type="radio" name="cl_opt_${idx}" value="${opt}" ${r.choice === opt ? 'checked' : ''}> ${opt}</label>`).join('')}</div></td><td><textarea class="cl-note auto-textarea" rows="2" oninput="autoResize(this)" placeholder="Not...">${r.note || ''}</textarea></td></tr>`; }
+    function addChecklistRow() { const doc = formsCatalog.find(d => d.id === activeFormId); const tbody = document.getElementById('clBody'); tbody.insertAdjacentHTML('beforeend', buildChecklistRow(tbody.children.length, { text: "", choice: doc.options[0], note: "" }, doc.options)); resizeAll(); }
+    function buildPgRow(r) { return `<tr><td><input type="text" class="pg-zone cell-input" value="${(r.zone || '').replace(/"/g, '&quot;')}"></td><td><input type="text" class="pg-pano cell-input" value="${(r.panoNo || '').replace(/"/g, '&quot;')}"></td><td><select class="pg-rcd cell-input"><option value="VAR" ${r.rcd === 'VAR' ? 'selected' : ''}>VAR</option><option value="YOK" ${r.rcd === 'YOK' ? 'selected' : ''}>YOK</option></select></td><td><select class="pg-body cell-input"><option value="VAR" ${r.bodyGnd === 'VAR' ? 'selected' : ''}>VAR</option><option value="YOK" ${r.bodyGnd === 'YOK' ? 'selected' : ''}>YOK</option></select></td><td><select class="pg-cable cell-input"><option value="VAR" ${r.cableGnd === 'VAR' ? 'selected' : ''}>VAR</option><option value="YOK" ${r.cableGnd === 'YOK' ? 'selected' : ''}>YOK</option></select></td><td><select class="pg-extra cell-input"><option value="VAR" ${r.extraGnd === 'VAR' ? 'selected' : ''}>VAR</option><option value="YOK" ${r.extraGnd === 'YOK' ? 'selected' : ''}>YOK</option></select></td><td><input type="text" class="pg-ohm cell-input" value="${(r.measOhm || '').replace(/"/g, '&quot;')}"></td></tr>`; }
+    function addPgRow() { document.getElementById('pgBody').insertAdjacentHTML('beforeend', buildPgRow({ zone: "", panoNo: "", rcd: "VAR", bodyGnd: "VAR", cableGnd: "VAR", extraGnd: "VAR", measOhm: "" })); }
+    function buildNcRow(idx, r) { return `<tr><td><strong>${idx + 1}</strong></td><td><textarea class="nc-desc auto-textarea" rows="2" oninput="autoResize(this)">${r.desc || ''}</textarea></td><td><textarea class="nc-law auto-textarea" rows="2" oninput="autoResize(this)">${r.law || ''}</textarea></td><td><input type="text" class="nc-person cell-input" value="${(r.person || '').replace(/"/g, '&quot;')}"></td><td><textarea class="nc-action auto-textarea" rows="2" oninput="autoResize(this)">${r.action || ''}</textarea></td><td><select class="nc-status cell-input"><option value="Açık">Açık</option><option value="Kapalı">Kapalı</option></select></td></tr>`; }
+    function addNcRow() { const tbody = document.getElementById('ncBody'); tbody.insertAdjacentHTML('beforeend', buildNcRow(tbody.children.length, { desc: "", law: "", person: "", action: "", status: "Açık" })); resizeAll(); }
+    function buildVoteRow(v) { return `<tr><td><input type="text" class="vote-name cell-input" value="${(v.name || '').replace(/"/g, '&quot;')}"></td><td><input type="number" class="vote-count cell-input" value="${v.count || ''}"></td></tr>`; }
+    function addVoteRow() { document.getElementById('voteBody').insertAdjacentHTML('beforeend', buildVoteRow({ name: "", count: "" })); }
+    function buildVoterRow(idx, vr) { return `<tr><td><strong>${idx + 1}</strong></td><td><input type="text" class="voter-name cell-input" value="${(vr.name || '').replace(/"/g, '&quot;')}"></td><td><input type="text" class="voter-duty cell-input" value="${(vr.duty || '').replace(/"/g, '&quot;')}"></td><td><input type="text" class="voter-date cell-input" value="${(vr.date || '').replace(/"/g, '&quot;')}"></td></tr>`; }
+    function addVoterRow() { const tbody = document.getElementById('voterBody'); tbody.insertAdjacentHTML('beforeend', buildVoterRow(tbody.children.length, { name: "", duty: "", date: "" })); }
+    function buildWpWorkerRow(idx, w) { return `<tr><td><strong>${idx + 1}</strong></td><td><input type="text" class="wp-w-name cell-input" value="${(w.name || '').replace(/"/g, '&quot;')}"></td><td><input type="text" class="wp-w-duty cell-input" value="${(w.duty || '').replace(/"/g, '&quot;')}"></td></tr>`; }
+    function addWpWorkerRow() { const tbody = document.getElementById('wpWorkerBody'); tbody.insertAdjacentHTML('beforeend', buildWpWorkerRow(tbody.children.length, { name: "", duty: "" })); }
+    function buildDofTrkRow(idx, r) { return `<tr><td><strong>${idx + 1}</strong></td><td><select class="dt-type cell-input"><option value="Düzeltici">Düzeltici</option><option value="Önleyici">Önleyici</option></select></td><td><input type="text" class="dt-no cell-input" value="${(r.dofNo || '').replace(/"/g, '&quot;')}"></td><td><input type="text" class="dt-req cell-input" value="${(r.reqUnit || '').replace(/"/g, '&quot;')}"></td><td><input type="text" class="dt-tgt cell-input" value="${(r.targetUnit || '').replace(/"/g, '&quot;')}"></td><td><textarea class="dt-topic auto-textarea" rows="2" oninput="autoResize(this)">${r.topic || ''}</textarea></td><td><input type="date" class="dt-start cell-input" value="${r.startDate || ''}"></td><td><input type="date" class="dt-end cell-input" value="${r.endDate || ''}"></td><td><textarea class="dt-plan auto-textarea" rows="2" oninput="autoResize(this)">${r.plan || ''}</textarea></td></tr>`; }
+    function addDofTrkRow() { const tbody = document.getElementById('dofTrkBody'); tbody.insertAdjacentHTML('beforeend', buildDofTrkRow(tbody.children.length, { type: "Düzeltici", dofNo: "", reqUnit: "", targetUnit: "", topic: "", startDate: "", endDate: "", plan: "" })); resizeAll(); }
+
+    function calcTrainingScore() {
+        const doc = formsCatalog.find(d => d.id === activeFormId);
+        if (!doc || doc.type !== 'trainingEval') return;
+        let sum = 0;
+        doc.part2Items.forEach((_, idx) => { sum += Number(document.querySelector(`input[name="te_p2_${idx}"]:checked`)?.value || 0); });
+        const evalPct = (sum / 14) * 100;
+        const examInput = document.getElementById('teExamScore')?.value;
+        const finalRate = (examInput !== '' && !isNaN(Number(examInput))) ? (evalPct + Number(examInput)) / 2 : evalPct;
+        document.getElementById('teRawScore').textContent = sum;
+        document.getElementById('teEvalPct').textContent = evalPct.toFixed(1);
+        document.getElementById('teFinalRate').textContent = '%' + finalRate.toFixed(1);
+    }
+
+    function closeModal() { document.getElementById('formModal').classList.remove('open'); activeFormId = null; }
+
+    function collectData() {
+        const doc = formsCatalog.find(d => d.id === activeFormId);
+        const data = { meta: {}, signers: [] };
+        document.querySelectorAll('.meta-input').forEach(inp => data.meta[inp.getAttribute('data-key')] = inp.value);
+        document.querySelectorAll('.signer-input').forEach(inp => data.signers.push(inp.value));
+
+        if (doc.type === 'checklist') {
+            data.rows = Array.from(document.querySelectorAll('#clBody tr')).map((tr, i) => ({
+                text: tr.querySelector('.cl-text').value,
+                choice: tr.querySelector(`input[name="cl_opt_${i}"]:checked`)?.value || doc.options[0],
+                note: tr.querySelector('.cl-note').value
+            }));
+            if (document.getElementById('extraNotes')) data.extraNotes = document.getElementById('extraNotes').value;
+            if (doc.hasResultBox) data.resultChoice = document.querySelector('input[name="resultChoice"]:checked')?.value || 'UYGUNDUR';
+        }
+        if (doc.type === 'weeklyPanelMatrix') {
+            data.panos = Array.from(document.querySelectorAll('.wp-pano-hdr')).map(el => el.value);
+            data.matrix = {};
+            document.querySelectorAll('.wp-mat-cell').forEach(el => data.matrix[el.getAttribute('data-key')] = el.value);
+        }
+        if (doc.type === 'nightWorkPermit') {
+            data.nwDesc = document.getElementById('nwDesc').value;
+            data.nwReqs = [0,1,2,3,4,5].map(i => document.querySelector(`input[name="nw_req_${i}"]:checked`)?.value || 'Evet');
+            data.nwHazards = document.getElementById('nwHazards').value;
+            data.nwMeasures = document.getElementById('nwMeasures').value;
+        }
+        if (doc.type === 'trafficPermit') {
+            data.tpDesc = document.getElementById('tpDesc').value;
+            data.tpChecks = doc.checkItems.map((_, idx) => ({ choice: document.querySelector(`input[name="tp_chk_${idx}"]:checked`)?.value || 'EVET', note: document.querySelector(`.tp-note[data-idx="${idx}"]`).value }));
+            data.tpMeasures = document.getElementById('tpMeasures').value;
+        }
+        if (doc.type === 'dailyActivityReport') {
+            data.darAct = document.getElementById('darAct').value;
+            data.darPlan = document.getElementById('darPlan').value;
+            data.darLetters = document.getElementById('darLetters').value;
+        }
+        if (doc.type === 'dailyHseTracking') {
+            data.dhtAct = document.getElementById('dhtAct').value;
+            data.dhtHse = document.getElementById('dhtHse').value;
+            data.dhtPlan = document.getElementById('dhtPlan').value;
+            data.dhtInc = document.getElementById('dhtInc').value;
+        }
+        if (doc.type === 'dailyWorkerEntry') {
+            const names = Array.from(document.querySelectorAll('.dw-name')), surnames = Array.from(document.querySelectorAll('.dw-surname')), times = Array.from(document.querySelectorAll('.dw-time')), signs = Array.from(document.querySelectorAll('.dw-sign'));
+            data.workers4 = names.map((n, i) => ({ name: n.value, surname: surnames[i].value, time: times[i].value, sign: signs[i].value }));
+        }
+        if (doc.type === 'groupedChecklist') {
+            data.grouped = {};
+            doc.groups.forEach((grp, gIdx) => grp.items.forEach((_, iIdx) => { const key = `gc_${gIdx}_${iIdx}`; data.grouped[key] = { choice: document.querySelector(`input[name="${key}"]:checked`)?.value || 'EVET', note: document.querySelector(`.gc-note[data-key="${key}"]`).value }; }));
+        }
+        if (doc.type === 'electricWorkPermit') {
+            data.ewActivity = document.getElementById('ewActivity').value; data.ewHazards = document.getElementById('ewHazards').value; data.ewMeasures = document.getElementById('ewMeasures').value;
+            data.ewPpe = document.getElementById('ewPpe').value; data.ewSpecial = document.getElementById('ewSpecial').value; data.ewNotes = document.getElementById('ewNotes').value;
+            data.ewSaha = Array.from(document.querySelectorAll('.ew-saha')).map(el => el.value); data.ewIsg = Array.from(document.querySelectorAll('.ew-isg')).map(el => el.value);
+        }
+        if (doc.type === 'colorCodeBoard') data.ccColors = Array.from(document.querySelectorAll('.cc-color')).map(el => el.value);
+        if (doc.type === 'panelGrounding') data.pgRows = Array.from(document.querySelectorAll('#pgBody tr')).map(tr => ({ zone: tr.querySelector('.pg-zone').value, panoNo: tr.querySelector('.pg-pano').value, rcd: tr.querySelector('.pg-rcd').value, bodyGnd: tr.querySelector('.pg-body').value, cableGnd: tr.querySelector('.pg-cable').value, extraGnd: tr.querySelector('.pg-extra').value, measOhm: tr.querySelector('.pg-ohm').value }));
+        if (doc.type === 'energyPermit') {
+            data.epTypes = Array.from(document.querySelectorAll('.ep-etype:checked')).map(cb => cb.value); data.epRisks = Array.from(document.querySelectorAll('.ep-risk:checked')).map(cb => cb.value); data.epMeasures = document.getElementById('epMeasures').value;
+            data.epChecks = doc.checkItems.map((_, idx) => ({ choice: document.querySelector(`input[name="ep_chk_${idx}"]:checked`)?.value || 'EVET', note: document.querySelector(`.ep-cnote[data-idx="${idx}"]`).value }));
+        }
+        if (doc.type === 'teams') { data.teamData = {}; document.querySelectorAll('.team-input').forEach(inp => { const rk = inp.getAttribute('data-row'); if (!data.teamData[rk]) data.teamData[rk] = {}; data.teamData[rk][inp.getAttribute('data-col')] = inp.value; }); }
+        if (doc.type === 'drill') { data.drillScenario = document.getElementById('drillScenario').value; data.drillComment = document.getElementById('drillComment').value; data.scores = doc.criteria.map((_, i) => document.querySelector(`input[name="drill_score_${i}"]:checked`)?.value || '4'); data.opSteps = Array.from(document.querySelectorAll('.op-step-input')).map(el => el.value); }
+        if (doc.type === 'emergencyNumbers') data.phones = Array.from(document.querySelectorAll('.em-phone-input')).map(el => el.value);
+        if (doc.type === 'ignitionSources') data.ignition = doc.sources.map((_, i) => ({ rel: document.querySelector(`input[name="ign_rel_${i}"]:checked`)?.value || 'Hayır', reason: document.querySelectorAll('.ign-reason')[i].value }));
+        if (doc.type === 'vehicle') { const starts = document.querySelectorAll('.veh-doc-start'), ends = document.querySelectorAll('.veh-doc-end'); data.vehDocs = doc.docs.map((_, i) => ({ start: starts[i].value, end: ends[i].value })); data.vehGen = doc.generalItems.map((_, i) => document.querySelector(`input[name="veh_gen_${i}"]:checked`)?.value || 'Tamam'); }
+        if (doc.type === 'nonconformityTable') data.ncRows = Array.from(document.querySelectorAll('#ncBody tr')).map(tr => ({ desc: tr.querySelector('.nc-desc').value, law: tr.querySelector('.nc-law').value, person: tr.querySelector('.nc-person').value, action: tr.querySelector('.nc-action').value, status: tr.querySelector('.nc-status').value }));
+        if (doc.type === 'monthlyReport') { data.mrTeam = document.getElementById('mrTeam').value; data.mrStats = document.getElementById('mrStats').value; data.mrActivities = document.getElementById('mrActivities').value; }
+        if (doc.type === 'repCandidates') { const names = document.querySelectorAll('.cand-name'), depts = document.querySelectorAll('.cand-dept'); data.candidates = Array.from(names).map((n, i) => ({ name: n.value, dept: depts[i].value })); }
+        if (doc.type === 'repResults') data.repRes = Array.from(document.querySelectorAll('.rep-res-name')).map(el => el.value);
+        if (doc.type === 'repMinutes') { data.votes = Array.from(document.querySelectorAll('#voteBody tr')).map(tr => ({ name: tr.querySelector('.vote-name').value, count: tr.querySelector('.vote-count').value })); data.voters = Array.from(document.querySelectorAll('#voterBody tr')).map(tr => ({ name: tr.querySelector('.voter-name').value, duty: tr.querySelector('.voter-duty').value, date: tr.querySelector('.voter-date').value })); }
+        if (doc.type === 'repSignList') { const names = document.querySelectorAll('.sl30-name'), signs = document.querySelectorAll('.sl30-sign'); data.list30 = Array.from(names).map((n, i) => ({ name: n.value, sign: signs[i].value })); }
+        if (doc.type === 'workPermit') { data.workTypes = Array.from(document.querySelectorAll('.wp-type-cb:checked')).map(cb => cb.value); data.wpWorkers = Array.from(document.querySelectorAll('#wpWorkerBody tr')).map(tr => ({ name: tr.querySelector('.wp-w-name').value, duty: tr.querySelector('.wp-w-duty').value })); data.wpJobDesc = document.getElementById('wpJobDesc').value; const risks = document.querySelectorAll('.wp-risk'), meas = document.querySelectorAll('.wp-measure'); data.wpRisks = Array.from(risks).map((r, i) => ({ risk: r.value, measure: meas[i].value })); data.wpSpecial = {}; doc.specialCheckGroups.forEach((grp, gIdx) => grp.items.forEach((_, iIdx) => { const key = `wp_sc_${gIdx}_${iIdx}`; data.wpSpecial[key] = document.querySelector(`input[name="${key}"]:checked`)?.value || 'Evet'; })); }
+        if (doc.type === 'dofRequest') { data.dofDesc = document.getElementById('dofDesc').value; data.dofSuggestion = document.getElementById('dofSuggestion').value; data.dofType = document.getElementById('dofType').value; data.dofPlanned = document.getElementById('dofPlanned').value; data.dofPlanDate = document.getElementById('dofPlanDate').value; data.dofFinalResult = document.getElementById('dofFinalResult').value; }
+        if (doc.type === 'dofTracking') data.trkRows = Array.from(document.querySelectorAll('#dofTrkBody tr')).map(tr => ({ type: tr.querySelector('.dt-type').value, dofNo: tr.querySelector('.dt-no').value, reqUnit: tr.querySelector('.dt-req').value, targetUnit: tr.querySelector('.dt-tgt').value, topic: tr.querySelector('.dt-topic').value, startDate: tr.querySelector('.dt-start').value, endDate: tr.querySelector('.dt-end').value, plan: tr.querySelector('.dt-plan').value }));
+        if (doc.type === 'trainingEval') { data.tePart1 = doc.part1Items.map((_, i) => document.querySelector(`input[name="te_p1_${i}"]:checked`)?.value || '5'); data.tePart2 = doc.part2Items.map((_, i) => document.querySelector(`input[name="te_p2_${i}"]:checked`)?.value || '2'); data.teExamScore = document.getElementById('teExamScore').value; }
+        if (doc.type === 'trainingAttendance') { data.taSpecial = doc.specialTopics.map((_, i) => document.querySelector(`input[name="ta_sp_${i}"]:checked`)?.value || 'Evet'); const names = document.querySelectorAll('.ta-name'), duties = document.querySelectorAll('.ta-duty'), signs = document.querySelectorAll('.ta-sign'); data.attList = Array.from(names).map((n, i) => ({ name: n.value, duty: duties[i].value, sign: signs[i].value })); }
+
+        return data;
+    }
+
+    function saveCurrentForm() {
+        if (!activeFormId) return;
+        savedStorage[activeFormId] = collectData();
+        localStorage.setItem('isg_exact_39_v1', JSON.stringify(savedStorage));
+        renderMainTable();
+        alert("Form verileri tarayıcıya kaydedildi!");
+    }
+
+    function clearCurrentForm() {
+        if (!activeFormId) return;
+        if (confirm("Bu formdaki kayıtlı veriler temizlensin mi?")) {
+            delete savedStorage[activeFormId];
+            localStorage.setItem('isg_exact_39_v1', JSON.stringify(savedStorage));
+            renderMainTable();
+            openModal(activeFormId);
+        }
+    }
+
+    function exportToWord() {
+        const doc = formsCatalog.find(d => d.id === activeFormId);
+        const data = collectData();
+        let innerHtml = '';
+        if (doc.metaFields) {
+            innerHtml += `<table style="width:100%; border-collapse:collapse; margin-bottom:12px;">`;
+            doc.metaFields.forEach(mf => {
+                innerHtml += `<tr><td style="border:1px solid #000; padding:5px; width:35%; background:#f2f2f2;"><strong>${mf.label}</strong></td><td style="border:1px solid #000; padding:5px;">${data.meta[mf.key] || '-'}</td></tr>`;
+            });
+            innerHtml += `</table>`;
+        }
+        innerHtml += `<pre style="font-family:Arial; white-space:pre-wrap; font-size:9.5pt;">${JSON.stringify(data, null, 2)}</pre>`;
+        const wordDoc = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'></head><body style="font-family:Arial, sans-serif; font-size:10pt;"><h2 style="text-align:center;">${doc.name} (${doc.category})</h2>${innerHtml}</body></html>`;
+        const blob = new Blob(['\ufeff', wordDoc], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${doc.code}_${doc.name}.doc`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    renderCategoryBar();
+    renderMainTable();
+</script>
+
+<script>
+// ============================================================
+// EXCEL (.xls) VE WORD (.doc) TABLO İNDİRME BUTONLARI
+// ============================================================
+(function initOfficeExportButtons() {
+    function downloadBlob(content, mimeType, filename) {
+        const bom = "\uFEFF";
+        const blob = new Blob([bom + content], { type: mimeType + ";charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function getTargetTableContainer() {
+        const rmModal = document.getElementById("rmModal");
+        if (rmModal && rmModal.classList.contains("open")) {
+            return rmModal.querySelector("table");
+        }
+        const openModal = document.querySelector(".modal.open, .modal-overlay.open");
+        if (openModal && openModal.querySelector("table")) {
+            return openModal.querySelector("table");
+        }
+        return document.querySelector("table");
+    }
+
+    function buildCleanTableHtml(tableEl) {
+        if (!tableEl) {
+            alert("İndirilecek tablo bulunamadı. Önce bir form veya 5×5 Risk Matrisi açın.");
+            return null;
+        }
+        const clone = tableEl.cloneNode(true);
+        clone.querySelectorAll(".no-print, button").forEach(el => el.remove());
+
+        return `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                  xmlns:x="urn:schemas-microsoft-com:office:excel"
+                  xmlns:w="urn:schemas-microsoft-com:office:word"
+                  xmlns="http://www.w3.org/TR/REC-html40">
+            <head>
+                <meta charset="utf-8">
+                <style>
+                    body { font-family: Arial, sans-serif; color: #000000; background: #ffffff; }
+                    table { width: 100%; border-collapse: collapse; }
+                    th, td { border: 1px solid #000000; padding: 6px 8px; text-align: left; vertical-align: top; }
+                    th { background-color: #e5e7eb; font-weight: bold; }
+                </style>
+            </head>
+            <body>
+                <h3>İSG Dijital Form ve Değerlendirme Tablosu</h3>
+                ${clone.outerHTML}
+            </body>
+            </html>
+        `;
+    }
+
+    window.exportTableToExcel = function() {
+        const htmlDoc = buildCleanTableHtml(getTargetTableContainer());
+        if (!htmlDoc) return;
+        const stamp = new Date().toISOString().slice(0, 10);
+        downloadBlob(htmlDoc, "application/vnd.ms-excel", `ISG_Tablo_${stamp}.xls`);
+    };
+
+    window.exportTableToWord = function() {
+        const htmlDoc = buildCleanTableHtml(getTargetTableContainer());
+        if (!htmlDoc) return;
+        const stamp = new Date().toISOString().slice(0, 10);
+        downloadBlob(htmlDoc, "application/msword", `ISG_Tablo_${stamp}.doc`);
+    };
+
+    function injectExportButtons() {
+        const headerActions = document.getElementById("headerActions") || document.querySelector(".header-actions") || document.querySelector(".header-title");
+        if (headerActions && !document.getElementById("btnExportExcel")) {
+            const btnXls = document.createElement("button");
+            btnXls.id = "btnExportExcel";
+            btnXls.className = "btn btn-green btn-sm";
+            btnXls.textContent = "📗 Excel (.xls)";
+            btnXls.onclick = exportTableToExcel;
+
+            const btnDoc = document.createElement("button");
+            btnDoc.id = "btnExportWord";
+            btnDoc.className = "btn btn-sm";
+            btnDoc.style.cssText = "background:#1d4ed8; color:#fff;";
+            btnDoc.textContent = "📘 Word (.doc)";
+            btnDoc.onclick = exportTableToWord;
+
+            headerActions.appendChild(btnXls);
+            headerActions.appendChild(btnDoc);
+        }
+
+        const rmHeader = document.querySelector("#rmModal .rm-header .no-print");
+        if (rmHeader && !document.getElementById("btnRmExportExcel")) {
+            const rmXls = document.createElement("button");
+            rmXls.id = "btnRmExportExcel";
+            rmXls.className = "btn btn-green btn-sm";
+            rmXls.textContent = "📗 Excel";
+            rmXls.onclick = exportTableToExcel;
+
+            const rmDoc = document.createElement("button");
+            rmDoc.id = "btnRmExportWord";
+            rmDoc.className = "btn btn-sm";
+            rmDoc.style.cssText = "background:#1d4ed8; color:#fff;";
+            rmDoc.textContent = "📘 Word";
+            rmDoc.onclick = exportTableToWord;
+
+            rmHeader.insertBefore(rmDoc, rmHeader.firstChild);
+            rmHeader.insertBefore(rmXls, rmHeader.firstChild);
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", injectExportButtons);
+    } else {
+        injectExportButtons();
+    }
+})();
+</script>
+
+<script src="ek_formlar.js"></script>
+<script src="ek_formlar_1.js"></script>
+<script src="ek_formlar_2.js"></script>
+<script src="ek_formlar_3.js"></script>
+</body>
+</html>
